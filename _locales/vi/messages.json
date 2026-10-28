@@ -252,8 +252,8 @@
     "description": "Key helpMistralKey"
   },
   "helpMistralModel": {
-    "message": "Mô hình Realtime làm sạch giọng nói tự nhiên và xuất văn bản ngay lập tức.",
-    "description": "Key helpMistralModel"
+    "message": "Voxtral Small 3 mang lại độ chính xác đa ngôn ngữ tối ưu (khuyên dùng). Voxtral Mini 3 ưu tiên tốc độ thuần túy.",
+    "description": "Trợ giúp bộ chọn mô hình Mistral"
   },
   "helpOpenaiPipeline": {
     "message": "Mẹo: Nếu bạn dùng Mistral để làm sạch văn bản, hãy nhập khóa Groq hoặc OpenAI (hoặc máy chủ Whisper cục bộ) cho bước phiên âm giọng nói.",
@@ -268,8 +268,8 @@
     "description": "Trợ giúp Cục bộ"
   },
   "helpProviderMistral": {
-    "message": "Phiên âm độ trung thực cao siêu nhanh qua Voxtral Mini Realtime (WebSocket) hoặc Mini (REST).",
-    "description": "Aide pour Mistral"
+    "message": "Chuyển giọng nói thành văn bản 1 bước siêu chính xác với Voxtral Small hoặc Mini Transcribe 3.",
+    "description": "Trợ giúp Mistral"
   },
   "helpProviderOpenai": {
     "message": "Kết hợp công cụ nhận dạng giọng nói nhanh (Whisper trên OpenAI hoặc Groq) với mô hình ngôn ngữ (Mistral, OpenAI, Groq) để làm sạch văn bản.",
@@ -340,8 +340,8 @@
     "description": "Key labelMistralApiKey"
   },
   "labelMistralModel": {
-    "message": "Mô hình Voxtral:",
-    "description": "Key labelMistralModel"
+    "message": "Mô hình Mistral (Voxtral 3):",
+    "description": "Nhãn bộ chọn mô hình Mistral"
   },
   "labelOpenaiPreset": {
     "message": "Thiết lập sẵn trên Đám mây",
@@ -382,6 +382,14 @@
   "micStatusIdle": {
     "message": "Nhấp vào «Kiểm tra micro» và nói để kiểm tra tín hiệu âm thanh.",
     "description": "Trạng thái nghỉ kiểm tra micro"
+  },
+  "mistralModelMini": {
+    "message": "Voxtral Mini Transcribe 3 — Siêu nhanh & độ trễ thấp",
+    "description": "Option Voxtral Mini Transcribe 3"
+  },
+  "mistralModelSmall": {
+    "message": "Voxtral Small Transcribe 3 — Độ chính xác SOTA cao (Khuyên dùng)",
+    "description": "Option Voxtral Small Transcribe 3"
   },
   "modeBtnAriaLabel": {
     "message": "Chế độ đọc chính tả đang hoạt động. Nhấp để chuyển đổi giữa Tự nhiên, Chuyên nghiệp và Tóm tắt.",
@@ -524,8 +532,8 @@
     "description": "Thiết lập LM Studio"
   },
   "presetMistral": {
-    "message": "Mistral AI (Voxtral Mini Realtime & Mini)",
-    "description": "Thiết lập Mistral"
+    "message": "Mistral AI (Voxtral Small & Mini Transcribe 3)",
+    "description": "Preset Mistral"
   },
   "presetOllama": {
     "message": "Ollama (http://localhost:11434)",
@@ -544,8 +552,8 @@
     "description": "Tùy chọn Cục bộ"
   },
   "providerOptionMistral": {
-    "message": "Mistral AI (Độ trung thực cao — Voxtral Mini Realtime & Mini)",
-    "description": "Key providerOptionMistral"
+    "message": "Mistral AI (Voxtral Small & Mini Transcribe 3)",
+    "description": "Tùy chọn nhà cung cấp Mistral AI"
   },
   "providerOptionOpenai": {
     "message": "OpenAI / Đám mây Bên thứ ba (Mistral, Groq, OpenAI…)",

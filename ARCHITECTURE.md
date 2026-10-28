@@ -13,7 +13,7 @@ Ce document décrit l'architecture technique interne, les flux de données et le
 - **Arrière-Plan Privilégié (`background.js`)** : Event Page MV3 gérant le minting sécurisé des jetons éphémères de session Mistral Realtime (`POST /v1/client/sessions`), la commande native Firefox (`MacCtrl+Shift+S` sous macOS et `Alt+Shift+S` sous Windows/Linux), la synchronisation dynamique (`api.commands.update`), et le routage sécurisé des requêtes réseau anti-SSRF.
 - **Moteur Polyvalent (`mvs-providers.js`)** : Encapsule le Trio de moteurs d'IA en Push-to-Talk 1 passe ultra-rapide (< 250 ms) :
   1. **Google Gemini (Par défaut & Recommandé)** : `gemini-3.5-transcribe` en mode SMART 1 passe natif sans prompt artificiel (filtrage sémantique des hésitations et faux départs).
-  2. **Mistral AI (Haute fidélité)** : `voxtral-mini-latest` en 1 passe REST directe pour une transcription mot-à-mot ultra-précise.
+  2. **Mistral AI (Voxtral 3 — Haute fidélité)** : Choix entre `voxtral-small-transcribe-latest` (~24B, SOTA recommandé par défaut) et `voxtral-mini-transcribe-latest` (~4B, ultra-rapide) en 1 passe REST directe.
   3. **Modèle 100 % Local** : Serveur Whisper local (Faster-Whisper / Speaches sur `localhost:8000`).
 
 ```mermaid
@@ -36,7 +36,7 @@ flowchart TD
 
     subgraph AIProviders["Moteurs d'IA (Trio BYOK 1-Passe)"]
         Gemini["1. Google Gemini API (Par défaut & Recommandé)\n• gemini-3.5-transcribe (REST 1-pass SMART)"]
-        Mistral["2. Mistral AI (Haute fidélité)\n• voxtral-mini-latest (REST 1-pass mot-à-mot)"]
+        Mistral["2. Mistral AI (Voxtral 3)\n• voxtral-small-transcribe-latest (SOTA)\n• voxtral-mini-transcribe-latest (Rapide)"]
         Local["3. Modèle 100% Local Souverain\n• STT : localhost:8000 (Whisper.cpp / Faster-Whisper)"]
     end
 

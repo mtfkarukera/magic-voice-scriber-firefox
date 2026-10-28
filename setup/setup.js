@@ -396,6 +396,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const panelLocal = document.getElementById("setup-panel-local");
 
   const inputMistralKey = document.getElementById("setup-mistral-key");
+  const selectMistralModel = document.getElementById("setup-mistral-model");
   const btnToggleMistralKey = document.getElementById("btn-toggle-setup-mistral-key");
   const inputGeminiKey = document.getElementById("setup-gemini-key");
   const btnToggleGeminiKey = document.getElementById("btn-toggle-setup-gemini-key");
@@ -416,7 +417,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       config.geminiModel = "gemini-3.5-transcribe";
     } else if (provider === "mistral") {
       config.mistralApiKey = inputMistralKey ? inputMistralKey.value.trim() : "";
-      config.mistralModel = "voxtral-mini-latest";
+      config.mistralModel = selectMistralModel
+        ? (globalThis.MVSProviders ? globalThis.MVSProviders.normaliserModeleMistral(selectMistralModel.value) : selectMistralModel.value)
+        : "voxtral-small-transcribe-latest";
     } else if (provider === "local") {
       config.localSttUrl = inputLocalUrl ? inputLocalUrl.value.trim() : "http://localhost:8000";
       config.localSttModel = "whisper-1";
@@ -461,6 +464,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const configExistante = await api.storage.local.get([
       "provider",
       "mistralApiKey",
+      "mistralModel",
       "geminiApiKey",
       "localSttUrl",
       "caretGemEnabled"
@@ -471,6 +475,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     if (configExistante.mistralApiKey && inputMistralKey) {
       inputMistralKey.value = configExistante.mistralApiKey;
+    }
+    if (selectMistralModel) {
+      const modeleNormalise = globalThis.MVSProviders
+        ? globalThis.MVSProviders.normaliserModeleMistral(configExistante.mistralModel)
+        : (configExistante.mistralModel || "voxtral-small-transcribe-latest");
+      selectMistralModel.value = modeleNormalise;
     }
     if (configExistante.geminiApiKey && inputGeminiKey) {
       inputGeminiKey.value = configExistante.geminiApiKey;

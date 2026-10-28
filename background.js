@@ -34,9 +34,9 @@ const CONFIG_DEFAUT = {
   geminiApiKey: "",
   geminiModel: "gemini-3.5-transcribe",
 
-  // 2. Paramètres Mistral AI (Haute fidélité)
+  // 2. Paramètres Mistral AI (Voxtral 3 — Haute fidélité)
   mistralApiKey: "",
-  mistralModel: "voxtral-mini-latest",
+  mistralModel: "voxtral-small-transcribe-latest",
 
   // 3. Paramètres Modèle 100 % Local (Whisper local sur :8000)
   localSttUrl: "http://localhost:8000",

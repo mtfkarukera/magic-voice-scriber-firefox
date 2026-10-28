@@ -91,6 +91,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   // Section 1B : Mistral AI
   const sectionMistral = document.getElementById("section-mistral");
   const inputMistralKey = document.getElementById("mistral-api-key");
+  const selectMistralModel = document.getElementById("mistral-model");
   const btnToggleMistralKey = document.getElementById("btn-toggle-mistral-key");
 
   // Section 1C : Modèle 100 % Local
@@ -119,6 +120,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     provider: "gemini",
     geminiApiKey: "",
     mistralApiKey: "",
+    mistralModel: "voxtral-small-transcribe-latest",
     localSttUrl: "http://localhost:8000",
     localSttModel: "whisper-1",
     caretGemEnabled: false,
@@ -241,6 +243,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       provider: selectProvider ? selectProvider.value : "gemini",
       geminiApiKey: inputGeminiKey ? inputGeminiKey.value.trim() : "",
       mistralApiKey: inputMistralKey ? inputMistralKey.value.trim() : "",
+      mistralModel: selectMistralModel
+        ? (globalThis.MVSProviders ? globalThis.MVSProviders.normaliserModeleMistral(selectMistralModel.value) : selectMistralModel.value)
+        : "voxtral-small-transcribe-latest",
       localSttUrl: inputLocalSttUrl ? inputLocalSttUrl.value.trim() || "http://localhost:8000" : "http://localhost:8000",
       localSttModel: inputLocalSttModel ? inputLocalSttModel.value.trim() || "whisper-1" : "whisper-1",
       caretGemEnabled: Boolean(switchCaretGem && switchCaretGem.checked),
@@ -322,6 +327,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (selectProvider) selectProvider.value = cfg.provider;
     if (inputGeminiKey) inputGeminiKey.value = cfg.geminiApiKey || "";
     if (inputMistralKey) inputMistralKey.value = cfg.mistralApiKey || "";
+    if (selectMistralModel) {
+      const modeleNormalise = globalThis.MVSProviders
+        ? globalThis.MVSProviders.normaliserModeleMistral(cfg.mistralModel)
+        : (cfg.mistralModel || "voxtral-small-transcribe-latest");
+      selectMistralModel.value = modeleNormalise;
+    }
 
     if (inputLocalSttUrl) inputLocalSttUrl.value = cfg.localSttUrl || "http://localhost:8000";
     if (inputLocalSttModel) inputLocalSttModel.value = cfg.localSttModel || "whisper-1";

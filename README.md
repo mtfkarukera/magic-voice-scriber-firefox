@@ -11,7 +11,7 @@
 - 🎙️ **Dictée Sémantique Fluide** : Élimination naturelle et immédiate des bafouillements, faux départs et tics de langage dès la capture audio en Push-to-Talk 1 passe ultra-rapide (< 250 ms).
 - ⚡ **Trio de Moteurs Épuré (BYOK)** :
   - **Google Gemini (Par défaut & Recommandé)** : Modèle natif Gemini 3.5 Transcribe en mode SMART 1-passe (filtrage sémantique immédiat des hésitations et bafouillements).
-  - **Mistral AI (Haute fidélité)** : Transcription mot-à-mot ultra-précise via Voxtral Mini (`voxtral-mini-latest`).
+  - **Mistral AI (Voxtral 3 — Haute fidélité)** : Transcription SOTA ultra-précise avec choix entre **Voxtral Small Transcribe 3** (~24B, recommandé par défaut) et **Voxtral Mini Transcribe 3** (~4B, ultra-rapide).
   - **100 % Local & Gratuit** : Serveur Whisper local (ex: Faster-Whisper sur `http://localhost:8000`) pour une confidentialité absolue hors-ligne.
 - 🌊 **Capsule Glassmorphism Déplaçable & Goutte Vocale Ergonomique** : Visualisation sonore réactive en direct à 60 FPS avec 5 barres d'ondes. Capsule flottante librement déplaçable à la souris (mémorisation de sa position durant la dictée). Goutte Vocale contextuelle intégrée discrètement à droite du champ actif (calage haut-droit sur textareas et éditeurs, centrage vertical sur inputs mono-lignes, et calage en bas à droite sur Google Docs pour ne pas masquer le bouton natif Gemini).
 - ⌨️ **Raccourcis Clavier & Stratégie Keyboard-First** :

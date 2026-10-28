@@ -252,8 +252,8 @@
     "description": "Key helpMistralKey"
   },
   "helpMistralModel": {
-    "message": "El modelo Realtime limpia tu voz de forma natural y muestra el texto al instante.",
-    "description": "Key helpMistralModel"
+    "message": "Voxtral Small 3 ofrece la mejor precisión multilingüe (recomendado). Voxtral Mini 3 prioriza la velocidad pura.",
+    "description": "Ayuda selector modelo Mistral"
   },
   "helpOpenaiPipeline": {
     "message": "Consejo: Si utilizas Mistral para la limpieza de texto, indica una clave de Groq u OpenAI (o un servidor Whisper local) para la transcripción de audio.",
@@ -268,8 +268,8 @@
     "description": "Ayuda Local"
   },
   "helpProviderMistral": {
-    "message": "Transcripción ultrarrápida de alta fidelidad mediante Voxtral Mini Realtime (WebSocket) o Mini (REST).",
-    "description": "Aide pour Mistral"
+    "message": "Transcripción de voz nativa en 1 paso ultraprecisa mediante Voxtral Small o Mini Transcribe 3.",
+    "description": "Ayuda para Mistral"
   },
   "helpProviderOpenai": {
     "message": "Combina un motor de transcripción de voz (Whisper en OpenAI o Groq) con un modelo de lenguaje (Mistral, OpenAI, Groq) para limpiar el texto.",
@@ -340,8 +340,8 @@
     "description": "Key labelMistralApiKey"
   },
   "labelMistralModel": {
-    "message": "Modelo Voxtral:",
-    "description": "Key labelMistralModel"
+    "message": "Modelo Mistral (Voxtral 3):",
+    "description": "Etiqueta para selector de modelo Mistral"
   },
   "labelOpenaiPreset": {
     "message": "Preajuste en la nube",
@@ -382,6 +382,14 @@
   "micStatusIdle": {
     "message": "Haga clic en «Probar micrófono» y hable para verificar la señal.",
     "description": "Estado inicial prueba de micrófono"
+  },
+  "mistralModelMini": {
+    "message": "Voxtral Mini Transcribe 3 — Ultrarrápido y baja latencia",
+    "description": "Option Voxtral Mini Transcribe 3"
+  },
+  "mistralModelSmall": {
+    "message": "Voxtral Small Transcribe 3 — Alta precisión SOTA (Recomendado)",
+    "description": "Option Voxtral Small Transcribe 3"
   },
   "modeBtnAriaLabel": {
     "message": "Modo de dictado activo. Haz clic para cambiar entre Natural, Profesional y Síntesis.",
@@ -524,8 +532,8 @@
     "description": "Preajuste LM Studio"
   },
   "presetMistral": {
-    "message": "Mistral AI (Voxtral Mini Realtime & Mini)",
-    "description": "Preajuste Mistral"
+    "message": "Mistral AI (Voxtral Small y Mini Transcribe 3)",
+    "description": "Preset Mistral"
   },
   "presetOllama": {
     "message": "Ollama (http://localhost:11434)",
@@ -544,8 +552,8 @@
     "description": "Opción Local"
   },
   "providerOptionMistral": {
-    "message": "Mistral AI (Alta fidelidad — Voxtral Mini Realtime & Mini)",
-    "description": "Key providerOptionMistral"
+    "message": "Mistral AI (Voxtral Small y Mini Transcribe 3)",
+    "description": "Opción de proveedor Mistral AI"
   },
   "providerOptionOpenai": {
     "message": "OpenAI / Nube de Terceros (Mistral, Groq, OpenAI…)",

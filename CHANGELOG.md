@@ -3,6 +3,19 @@
 Toutes les modifications notables de ce projet sont documentées dans ce fichier.
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et ce projet adhère au [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [1.3.2] - 2026-10-28
+
+### Intégration Mistral Voxtral 3 & Sélecteur de Modèles REST 1-Passe
+- **Mise à Niveau Génération Mistral Voxtral 3** : Remplacement de l'ancien modèle codé en dur `voxtral-mini-latest` par la nouvelle génération Voxtral 3 sur `POST https://api.mistral.ai/v1/audio/transcriptions`.
+- **Sélecteur de Modèles Voxtral 3 (Options & Assistant Onboarding)** :
+  - **Voxtral Small Transcribe 3 (`voxtral-small-transcribe-latest`)** : Modèle SOTA ~24B haute précision multilingue, ponctuation et respect scrupuleux du vocabulaire technique (\$0.0040/min, sélectionné par défaut).
+  - **Voxtral Mini Transcribe 3 (`voxtral-mini-transcribe-latest`)** : Modèle ~4B ultra-réactif à latence minimale pour les dictées rapides (\$0.0035/min).
+- **Rétro-Compatibilité & Migration Transparente** : Fonction utilitaire `normaliserModeleMistral` garantissant la migration automatique et silencieuse des anciens profils configurés avec `voxtral-mini-latest` vers le modèle SOTA recommandé `voxtral-small-transcribe-latest`.
+- **Internationalisation Complète** : Traduction des libellés et aides contextuelles dans les 6 langues officielles (`en`, `fr`, `es`, `pt`, `de`, `vi`) avec parité stricte à 100 %.
+- **Validation Automatisée** : Enrichissement de la suite de tests unitaires `test/mvs.test.js` (30/30 tests passants).
+
+---
+
 ## [1.3.1] - 2026-10-19
 
 ### Distribution Signée Auto-Hébergée & Incrément SemVer

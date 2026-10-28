@@ -488,13 +488,33 @@
 
   // ── 4. FOURNISSEUR 1 BIS : MISTRAL AI (PAR DÉFAUT — VOXTRAL REALTIME & MINI) ──
 
+  const MODELES_MISTRAL_VALIDES = new Set([
+    "voxtral-small-transcribe-latest",
+    "voxtral-mini-transcribe-latest"
+  ]);
+
+  /**
+   * Normalise l'identifiant du modèle Voxtral 3 sélectionné.
+   * Bascule automatiquement sur le modèle SOTA recommandé (Small) si l'ancien
+   * voxtral-mini-latest est présent ou si la valeur est absente/inconnue.
+   * @param {string} [modele]
+   * @returns {"voxtral-small-transcribe-latest" | "voxtral-mini-transcribe-latest"}
+   */
+  function normaliserModeleMistral(modele) {
+    if (typeof modele === "string" && MODELES_MISTRAL_VALIDES.has(modele.trim())) {
+      return modele.trim();
+    }
+    return "voxtral-small-transcribe-latest";
+  }
+
   const FournisseurMistral = {
     id: "mistral",
     label: "Mistral AI",
-    nomComplet: "Mistral AI (Voxtral)",
+    nomComplet: "Mistral AI (Voxtral 3)",
 
     obtenirLabel(config = {}) {
-      return "Mistral AI";
+      const modele = normaliserModeleMistral(config.mistralModel);
+      return modele === "voxtral-mini-transcribe-latest" ? "Mistral (Mini 3)" : "Mistral (Small 3)";
     },
 
     /**
@@ -517,7 +537,7 @@
           },
           body: JSON.stringify({
             purpose: "realtime",
-            model: "voxtral-mini-transcribe-realtime-2602"
+            model: "voxtral-mini-transcribe-realtime-latest"
           }),
           signal: AbortSignal.timeout(TIMEOUT_REQUETE_MS)
         });
@@ -549,7 +569,7 @@
      * @returns {string}
      */
     obtenirUrlWebSocketRealtime(token = "") {
-      const base = "wss://api.mistral.ai/v1/audio/transcriptions/realtime?model=voxtral-mini-transcribe-realtime-2602";
+      const base = "wss://api.mistral.ai/v1/audio/transcriptions/realtime?model=voxtral-mini-transcribe-realtime-latest";
       if (token) {
         return `${base}&client_secret=${encodeURIComponent(token)}`;
       }
@@ -557,7 +577,7 @@
     },
 
     /**
-     * Transcription en 1 passe native via POST /v1/audio/transcriptions (Voxtral Mini).
+     * Transcription en 1 passe native via POST /v1/audio/transcriptions (Voxtral 3).
      * @param {string} audioBase64 - Audio encodé en Base64
      * @param {string} [mimeType='audio/webm']
      * @param {string} [_voiceMode='natural'] - Ignoré (Voxtral nettoie nativement)
@@ -579,9 +599,11 @@
       const typePropre = mimeType.split(";")[0].trim() || "audio/webm";
       const blobAudio = new Blob([octets], { type: typePropre });
 
+      const modeleMistral = normaliserModeleMistral(config.mistralModel);
+
       const formData = new FormData();
       formData.append("file", blobAudio, `dictation.${ext}`);
-      formData.append("model", "voxtral-mini-latest");
+      formData.append("model", modeleMistral);
       formData.append("language", "fr");
 
       let reponse;
@@ -877,7 +899,7 @@
             },
             body: JSON.stringify({
               purpose: "realtime",
-              model: "voxtral-mini-transcribe-realtime-2602"
+              model: "voxtral-mini-transcribe-realtime-latest"
             }),
             signal: AbortSignal.timeout(10000)
           });
@@ -1071,7 +1093,10 @@
         return `${b}${s}`;
       }
       return `${b} ${s}`;
-    }
+    },
+
+    normaliserModeleMistral: normaliserModeleMistral,
+    MODELES_MISTRAL_VALIDES: MODELES_MISTRAL_VALIDES
   };
 
   // Exposition pour le background script, la popup et les tests unitaires Node.js
