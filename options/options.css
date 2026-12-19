@@ -2,48 +2,81 @@
  * Magic Voice Scriber — Feuille de Style de la Page de Paramètres (Options)
  * ═════════════════════════════════════════════════════════════════════════
  *
- * Design moderne, lisible et accessible WCAG 2.1 AA (clair / sombre automatique).
+ * Rendu tonal opaque, palette unifiée --mvs-brand-* et conformité
+ * WCAG 2.1 AA / 1.4.11 (thèmes clair / sombre automatiques).
+ *
+ * Auteur : MTF Karukera
  */
 
 :root {
+  /* Tokens de marque unifiés Magic Voice Scriber (thème clair) */
+  --mvs-brand-accent: #b44304;
+  --mvs-brand-accent-hover: #9a3412;
+  --mvs-brand-on-accent: #ffffff;
+  --mvs-brand-accent-subtle: rgba(180, 67, 4, 0.10);
+  --mvs-brand-accent-text: #9a3412;
+  --mvs-brand-text-secondary: #475569;
+  --mvs-brand-success: #047857;
+  --mvs-brand-warning: #b45309;
+  --mvs-brand-error: #b91c1c;
+
+  /* Alias sémantiques de la page Options */
   --opt-bg: #f8fafc;
   --opt-card-bg: #ffffff;
   --opt-panel-bg: #f1f5f9;
-  --opt-border: #e2e8f0;
+  --opt-border: #cbd5e1;
   --opt-text-primary: #0f172a;
   --opt-text-secondary: #334155;
-  --opt-text-muted: #64748b;
-  --opt-accent: #ea6512;
-  --opt-accent-hover: #d25309;
+  --opt-text-muted: var(--mvs-brand-text-secondary);
+  --opt-accent: var(--mvs-brand-accent);
+  --opt-accent-hover: var(--mvs-brand-accent-hover);
   --opt-success-bg: #ecfdf5;
-  --opt-success-text: #065f46;
+  --opt-success-text: var(--mvs-brand-success);
   --opt-error-bg: #fef2f2;
-  --opt-error-text: #991b1b;
+  --opt-error-text: var(--mvs-brand-error);
   --opt-warn-bg: #fffbeb;
-  --opt-warn-text: #92400e;
+  --opt-warn-text: var(--mvs-brand-warning);
+  --mvs-switch-track: #64748b;
+  --mvs-switch-border: #64748b;
+  --mvs-switch-thumb: #ffffff;
+  --mvs-switch-thumb-checked: #ffffff;
+  --mvs-switch-hover-bg: rgba(180, 67, 4, 0.05);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
+    /* Tokens de marque unifiés Magic Voice Scriber (thème sombre) */
+    --mvs-brand-accent: #f97316;
+    --mvs-brand-accent-hover: #fb923c;
+    --mvs-brand-on-accent: #0f172a;
+    --mvs-brand-accent-subtle: rgba(249, 115, 22, 0.18);
+    --mvs-brand-accent-text: #fdba74;
+    --mvs-brand-text-secondary: #cbd5e1;
+    --mvs-brand-success: #34d399;
+    --mvs-brand-warning: #fbbf24;
+    --mvs-brand-error: #fca5a5;
+
     --opt-bg: #0f172a;
     --opt-card-bg: #1e293b;
     --opt-panel-bg: #0f172a;
     --opt-border: #334155;
     --opt-text-primary: #f8fafc;
     --opt-text-secondary: #cbd5e1;
-    --opt-text-muted: #94a3b8;
-    --opt-accent: #f97316;
-    --opt-accent-hover: #fb923c;
-    --opt-success-bg: rgba(16, 185, 129, 0.15);
-    --opt-success-text: #6ee7b7;
-    --opt-error-bg: rgba(244, 63, 94, 0.15);
-    --opt-error-text: #fda4af;
-    --opt-warn-bg: rgba(245, 158, 11, 0.15);
-    --opt-warn-text: #fde68a;
+    --opt-text-muted: var(--mvs-brand-text-secondary);
+    --opt-success-bg: rgba(4, 120, 87, 0.25);
+    --opt-success-text: var(--mvs-brand-success);
+    --opt-error-bg: rgba(185, 28, 28, 0.25);
+    --opt-error-text: var(--mvs-brand-error);
+    --opt-warn-bg: rgba(180, 83, 9, 0.25);
+    --opt-warn-text: var(--mvs-brand-warning);
+    --mvs-switch-track: #334155;
+    --mvs-switch-border: #94a3b8;
+    --mvs-switch-thumb: #f8fafc;
+    --mvs-switch-thumb-checked: #0f172a;
+    --mvs-switch-hover-bg: rgba(249, 115, 22, 0.08);
   }
 
   .mvs-btn-primary {
-    color: #0f172a;
     font-weight: 700;
   }
 }
@@ -105,7 +138,7 @@ body {
   gap: 18px;
 }
 
-/* ── Cartes & Sections ────────────────────────────────────────────────────── */
+/* ── Cartes & Sections (rendu tonal opaque sans backdrop-filter) ──────────── */
 .mvs-card {
   background: var(--opt-card-bg);
   border: 1px solid var(--opt-border);
@@ -121,6 +154,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .mvs-card-header h2 {
@@ -131,8 +165,8 @@ body {
 .mvs-badge {
   padding: 3px 10px;
   border-radius: 999px;
-  background: rgba(139, 92, 246, 0.16);
-  color: var(--opt-accent);
+  background: var(--mvs-brand-accent-subtle);
+  color: var(--mvs-brand-accent-text);
   font-size: 11.5px;
   font-weight: 600;
 }
@@ -167,20 +201,49 @@ body {
 }
 
 .mvs-input,
-.mvs-select {
+.mvs-select,
+.mvs-textarea {
   width: 100%;
   min-height: 38px;
   padding: 8px 12px;
   border-radius: 8px;
-  border: 1px solid var(--opt-border);
+  border: 1px solid var(--mvs-switch-border);
   background: var(--opt-card-bg);
   color: var(--opt-text-primary);
   font-size: 13.5px;
   transition: border-color 0.2s ease;
 }
 
+.mvs-textarea {
+  min-height: 92px;
+  resize: vertical;
+  font-family: inherit;
+  line-height: 1.45;
+}
+
+.mvs-field-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mvs-vocab-counter {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--opt-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.mvs-vocab-counter.is-limit,
+.mvs-vocab-warning {
+  color: var(--opt-warn-text);
+}
+
 .mvs-input:focus-visible,
 .mvs-select:focus-visible,
+.mvs-textarea:focus-visible,
+.mvs-btn-icon:focus-visible,
 button:focus-visible {
   outline: 2px solid var(--opt-accent);
   outline-offset: 2px;
@@ -194,11 +257,21 @@ button:focus-visible {
 .mvs-btn-icon {
   min-width: 40px;
   min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 8px;
-  border: 1px solid var(--opt-border);
+  border: 1px solid var(--mvs-switch-border);
   background: var(--opt-card-bg);
   color: var(--opt-text-secondary);
   cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.mvs-btn-icon:hover {
+  border-color: var(--opt-accent);
+  color: var(--mvs-brand-accent-text);
+  background: var(--mvs-brand-accent-subtle);
 }
 
 .mvs-grid-2 {
@@ -234,7 +307,7 @@ button:focus-visible {
   border-radius: 10px;
   background: var(--opt-warn-bg);
   color: var(--opt-warn-text);
-  border: 1px solid rgba(245, 158, 11, 0.35);
+  border: 1px solid var(--opt-warn-text);
   font-size: 13px;
 }
 
@@ -274,21 +347,25 @@ button:focus-visible {
   min-height: 40px;
   padding: 9px 18px;
   border-radius: 10px;
-  border: 1px solid var(--opt-border);
+  border: 1px solid var(--mvs-switch-border);
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+              color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+              transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .mvs-btn-primary {
   background: var(--opt-accent);
   border-color: var(--opt-accent);
-  color: #ffffff;
+  color: var(--mvs-brand-on-accent);
 }
 
 .mvs-btn-primary:hover {
   background: var(--opt-accent-hover);
+  border-color: var(--opt-accent-hover);
   transform: translateY(-1px);
 }
 
@@ -312,12 +389,12 @@ button:focus-visible {
   padding: 12px 18px;
   background: var(--opt-panel-bg);
   border: 1px dashed var(--opt-accent);
-  color: var(--opt-accent);
+  color: var(--mvs-brand-accent-text);
   border-radius: 12px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -325,7 +402,7 @@ button:focus-visible {
 }
 
 .mvs-btn-wizard:hover {
-  background: rgba(234, 101, 18, 0.08);
+  background: var(--mvs-brand-accent-subtle);
   transform: translateY(-1px);
 }
 
@@ -340,13 +417,14 @@ button:focus-visible {
   background: var(--opt-panel-bg);
   border: 1px solid var(--opt-border);
   border-radius: 12px;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+              background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   box-sizing: border-box;
 }
 
 .mvs-switch-field:hover {
-  border-color: rgba(249, 115, 22, 0.35);
-  background: rgba(255, 255, 255, 0.035);
+  border-color: var(--opt-accent);
+  background: var(--mvs-switch-hover-bg);
 }
 
 .mvs-field-info {
@@ -380,20 +458,27 @@ button:focus-visible {
 }
 
 .mvs-switch input {
+  position: absolute;
+  inset: 0;
   opacity: 0;
-  width: 0;
-  height: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+  z-index: 1;
 }
 
 .mvs-slider {
   position: absolute;
-  cursor: pointer;
+  pointer-events: none;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: var(--opt-border);
-  transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  background-color: var(--mvs-switch-track);
+  border: 1px solid var(--mvs-switch-border);
+  transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   border-radius: 24px;
 }
 
@@ -402,19 +487,22 @@ button:focus-visible {
   content: "";
   height: 18px;
   width: 18px;
-  left: 3px;
-  bottom: 3px;
-  background-color: #ffffff;
-  transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  left: 2px;
+  top: 2px;
+  background-color: var(--mvs-switch-thumb);
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+              background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   border-radius: 50%;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
 }
 
 .mvs-switch input:checked + .mvs-slider {
   background-color: var(--opt-accent);
+  border-color: var(--opt-accent);
 }
 
 .mvs-switch input:checked + .mvs-slider:before {
+  background-color: var(--mvs-switch-thumb-checked);
   transform: translateX(20px);
 }
 
@@ -463,7 +551,7 @@ button:focus-visible {
 
 .mvs-btn-remove-tag:hover {
   color: var(--opt-error-text);
-  background: rgba(239, 68, 68, 0.1);
+  background: var(--opt-error-bg);
 }
 
 .mvs-btn-remove-tag:focus-visible {
@@ -471,3 +559,20 @@ button:focus-visible {
   outline-offset: 1px;
 }
 
+/* ── Respect de la préférence de mouvement réduit ─────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .mvs-btn-primary:hover,
+  .mvs-btn-secondary:hover,
+  .mvs-btn-wizard:hover {
+    transform: none;
+  }
+}

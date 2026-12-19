@@ -1,36 +1,68 @@
 /**
  * Magic Voice Scriber — Feuille de Style du Mini-Popup Popover
  * ═════════════════════════════════════════════════════════════
- * Charte graphique Magic-Softs : Glassmorphism épuré, contraste WCAG AA,
- * switches tactiles fluides et intégration native Firefox MV3.
+ * Thème clair par défaut harmonisé avec Options et Setup, thème sombre
+ * via prefers-color-scheme, palette unifiée --mvs-brand-*, Glassmorphism
+ * léger (320 px, opacité >= 0.90) avec replis sans transparence.
+ *
  * Auteur : MTF Karukera
  */
 
 :root {
-  --mvs-bg: #0f172a;
-  --mvs-surface: rgba(30, 41, 59, 0.85);
-  --mvs-border: rgba(148, 163, 184, 0.15);
-  --mvs-text: #f8fafc;
-  --mvs-text-muted: #94a3b8;
-  --mvs-primary: #ea580c;
-  --mvs-primary-hover: #f97316;
-  --mvs-primary-subtle: rgba(234, 88, 12, 0.15);
-  --mvs-success: #10b981;
-  --mvs-radius-lg: 14px;
+  /* Tokens de marque unifiés Magic Voice Scriber (thème clair par défaut) */
+  --mvs-brand-accent: #b44304;
+  --mvs-brand-accent-hover: #9a3412;
+  --mvs-brand-on-accent: #ffffff;
+  --mvs-brand-accent-subtle: rgba(180, 67, 4, 0.12);
+  --mvs-brand-accent-text: #9a3412;
+  --mvs-brand-text-secondary: #475569;
+  --mvs-brand-success: #047857;
+  --mvs-brand-warning: #b45309;
+  --mvs-brand-error: #b91c1c;
+
+  /* Variables de surface du mini-popup */
+  --mvs-bg: #f8fafc;
+  --mvs-surface: rgba(255, 255, 255, 0.92);
+  --mvs-surface-solid: #ffffff;
+  --mvs-border: #cbd5e1;
+  --mvs-text: #0f172a;
+  --mvs-text-muted: var(--mvs-brand-text-secondary);
+  --mvs-switch-track: #64748b;
+  --mvs-switch-border: #64748b;
+  --mvs-switch-thumb: #ffffff;
+  --mvs-switch-thumb-checked: #ffffff;
+  --mvs-segment-bg: #e2e8f0;
+  --mvs-footer-hover-bg: rgba(180, 67, 4, 0.08);
   --mvs-radius-md: 10px;
   --mvs-radius-sm: 6px;
-  --mvs-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
   --mvs-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: dark) {
   :root {
-    --mvs-bg: #f8fafc;
-    --mvs-surface: rgba(255, 255, 255, 0.92);
-    --mvs-border: rgba(203, 213, 225, 0.8);
-    --mvs-text: #0f172a;
-    --mvs-text-muted: #64748b;
-    --mvs-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+    /* Tokens de marque unifiés Magic Voice Scriber (thème sombre) */
+    --mvs-brand-accent: #f97316;
+    --mvs-brand-accent-hover: #fb923c;
+    --mvs-brand-on-accent: #0f172a;
+    --mvs-brand-accent-subtle: rgba(249, 115, 22, 0.18);
+    --mvs-brand-accent-text: #fdba74;
+    --mvs-brand-text-secondary: #cbd5e1;
+    --mvs-brand-success: #34d399;
+    --mvs-brand-warning: #fbbf24;
+    --mvs-brand-error: #fca5a5;
+
+    --mvs-bg: #0f172a;
+    --mvs-surface: rgba(30, 41, 59, 0.92);
+    --mvs-surface-solid: #1e293b;
+    --mvs-border: #334155;
+    --mvs-text: #f8fafc;
+    --mvs-text-muted: var(--mvs-brand-text-secondary);
+    --mvs-switch-track: #334155;
+    --mvs-switch-border: #94a3b8;
+    --mvs-switch-thumb: #f8fafc;
+    --mvs-switch-thumb-checked: #0f172a;
+    --mvs-segment-bg: #0f172a;
+    --mvs-footer-hover-bg: rgba(249, 115, 22, 0.12);
   }
 }
 
@@ -93,30 +125,31 @@ body {
 }
 
 .mvs-popup-version {
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 600;
-  color: var(--mvs-primary);
+  color: var(--mvs-brand-accent-text);
   text-transform: uppercase;
   letter-spacing: 0.5px;
+  min-height: 14px;
 }
 
 .mvs-btn-quick-dictate {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 10px;
-  background: var(--mvs-primary);
-  color: #ffffff;
+  padding: 6px 11px;
+  background: var(--mvs-brand-accent);
+  color: var(--mvs-brand-on-accent);
   border: none;
   border-radius: var(--mvs-radius-sm);
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 11.5px;
+  font-weight: 700;
   cursor: pointer;
   transition: background-color 0.15s ease, transform 0.1s ease;
 }
 
 .mvs-btn-quick-dictate:hover {
-  background: var(--mvs-primary-hover);
+  background: var(--mvs-brand-accent-hover);
   transform: translateY(-1px);
 }
 
@@ -124,13 +157,29 @@ body {
   transform: translateY(0);
 }
 
-/* ── Cartes Réglages ── */
+/* ── Cartes Réglages (Glassmorphism léger autorisé sur surface 320 px) ── */
 .mvs-popup-card {
   background: var(--mvs-surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--mvs-border);
   border-radius: var(--mvs-radius-md);
   padding: 10px 12px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+@supports not (backdrop-filter: blur(12px)) {
+  .mvs-popup-card {
+    background: var(--mvs-surface-solid);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .mvs-popup-card {
+    background: var(--mvs-surface-solid);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 
 .mvs-card-row {
@@ -150,6 +199,7 @@ body {
   font-size: 12px;
   font-weight: 600;
   color: var(--mvs-text);
+  cursor: pointer;
 }
 
 .mvs-card-subtext {
@@ -163,30 +213,37 @@ body {
   margin-bottom: 6px;
 }
 
-/* ── Interrupteurs Switches (WCAG 2.5.8 : 42x24px) ── */
+/* ── Interrupteurs Switches (WCAG 2.5.8 : 44x24px & contraste >= 3:1) ── */
 .mvs-switch {
   position: relative;
   display: inline-block;
-  width: 42px;
+  width: 44px;
   height: 24px;
   flex-shrink: 0;
 }
 
 .mvs-switch input {
+  position: absolute;
+  inset: 0;
   opacity: 0;
-  width: 0;
-  height: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+  z-index: 1;
 }
 
 .mvs-slider {
   position: absolute;
-  cursor: pointer;
+  pointer-events: none;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(148, 163, 184, 0.35);
-  transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  background-color: var(--mvs-switch-track);
+  border: 1px solid var(--mvs-switch-border);
+  transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   border-radius: 20px;
 }
 
@@ -195,48 +252,52 @@ body {
   content: "";
   height: 18px;
   width: 18px;
-  left: 3px;
-  bottom: 3px;
-  background-color: #ffffff;
-  transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  left: 2px;
+  top: 2px;
+  background-color: var(--mvs-switch-thumb);
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+              background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   border-radius: 50%;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
 }
 
 .mvs-switch input:checked + .mvs-slider {
-  background-color: var(--mvs-primary);
+  background-color: var(--mvs-brand-accent);
+  border-color: var(--mvs-brand-accent);
 }
 
 .mvs-switch input:checked + .mvs-slider:before {
-  transform: translateX(18px);
+  background-color: var(--mvs-switch-thumb-checked);
+  transform: translateX(20px);
 }
 
 .mvs-switch input:focus-visible + .mvs-slider,
 .mvs-btn-quick-dictate:focus-visible,
 .mvs-segment-btn:focus-visible,
 .mvs-footer-link-btn:focus-visible {
-  outline: 2px solid var(--mvs-primary);
+  outline: 2px solid var(--mvs-brand-accent);
   outline-offset: 2px;
 }
 
 /* ── Contrôle Segmenté Raccourcis ── */
 .mvs-segmented-control {
   display: flex;
-  background: rgba(148, 163, 184, 0.12);
+  background: var(--mvs-segment-bg);
   padding: 2px;
   border-radius: var(--mvs-radius-sm);
   gap: 2px;
+  border: 1px solid var(--mvs-border);
 }
 
 .mvs-segment-btn {
   flex: 1;
   padding: 6px 4px;
   background: transparent;
-  border: none;
+  border: 1px solid transparent;
   border-radius: 4px;
   cursor: pointer;
   color: var(--mvs-text-muted);
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
   text-align: center;
 }
 
@@ -248,9 +309,9 @@ body {
 }
 
 .mvs-segment-btn.active {
-  background: var(--mvs-primary-subtle);
-  color: var(--mvs-primary);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  background: var(--mvs-brand-accent-subtle);
+  color: var(--mvs-brand-accent-text);
+  border-color: var(--mvs-brand-accent);
 }
 
 .mvs-segment-btn:hover:not(.active) {
@@ -273,20 +334,35 @@ body {
   background: none;
   border: none;
   color: var(--mvs-text-muted);
-  font-size: 11px;
-  font-weight: 500;
+  font-size: 11.5px;
+  font-weight: 600;
   cursor: pointer;
-  padding: 4px 6px;
+  padding: 4px 8px;
   border-radius: var(--mvs-radius-sm);
   transition: color 0.15s ease, background-color 0.15s ease;
 }
 
 .mvs-footer-link-btn:hover {
   color: var(--mvs-text);
-  background-color: rgba(148, 163, 184, 0.1);
+  background-color: var(--mvs-footer-hover-bg);
 }
 
 .mvs-footer-separator {
-  color: var(--mvs-border);
+  color: var(--mvs-switch-border);
   font-size: 10px;
+}
+
+/* ── Respect de la préférence de mouvement réduit ── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .mvs-btn-quick-dictate:hover {
+    transform: none;
+  }
 }

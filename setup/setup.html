@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title data-i18n="setupPageTitle">Magic Voice Scriber — Assistant de Configuration & Diagnostic</title>
+  <title data-i18n="setupPageTitle">Magic Voice Scriber — Setup &amp; Diagnostic Wizard</title>
   <link rel="icon" type="image/png" href="../icons/icon-32.png">
   <link rel="stylesheet" href="setup.css">
 </head>
@@ -14,36 +14,36 @@
       <div class="mvs-header-brand">
         <img src="../icon.png" alt="Magic Voice Scriber" class="mvs-setup-logo" width="48" height="48">
         <div>
-          <h1 data-i18n="setupHeaderTitle">Assistant de Configuration & Diagnostic</h1>
-          <p class="mvs-setup-subtitle" data-i18n="setupHeaderSubtitle">Préparez votre dictée vocale sémantique dans Mozilla Firefox en quelques étapes simples.</p>
+          <h1 data-i18n="setupHeaderTitle">Setup &amp; Diagnostic Wizard</h1>
+          <p class="mvs-setup-subtitle" data-i18n="setupHeaderSubtitle">Get ready for intelligent semantic voice dictation in Firefox in a few simple steps.</p>
         </div>
       </div>
 
       <!-- ── INDICATEUR D'ÉTAPES (STEPPER 5 ÉTAPES) ── -->
-      <nav class="mvs-stepper" aria-label="Progression de la configuration">
-        <button type="button" class="mvs-step-indicator active" data-step="1" id="step-btn-1">
-          <span class="mvs-step-num">1</span>
-          <span class="mvs-step-label" data-i18n="step1Label">Micro & OS</span>
+      <nav class="mvs-stepper" data-i18n-aria-label="stepperAriaLabel">
+        <button type="button" class="mvs-step-indicator active" data-step="1" id="step-btn-1" aria-current="step">
+          <span class="mvs-step-num" aria-hidden="true">1</span>
+          <span class="mvs-step-label" data-i18n="step1Label">Microphone &amp; OS</span>
         </button>
         <span class="mvs-step-line" aria-hidden="true"></span>
         <button type="button" class="mvs-step-indicator" data-step="2" id="step-btn-2">
-          <span class="mvs-step-num">2</span>
-          <span class="mvs-step-label" data-i18n="step2Label">Moteur d'IA</span>
+          <span class="mvs-step-num" aria-hidden="true">2</span>
+          <span class="mvs-step-label" data-i18n="step2Label">AI Engine</span>
         </button>
         <span class="mvs-step-line" aria-hidden="true"></span>
         <button type="button" class="mvs-step-indicator" data-step="3" id="step-btn-3">
-          <span class="mvs-step-num">3</span>
-          <span class="mvs-step-label" data-i18n="step3Label">Style & Raccourcis</span>
+          <span class="mvs-step-num" aria-hidden="true">3</span>
+          <span class="mvs-step-label" data-i18n="step3Label">Style &amp; Shortcuts</span>
         </button>
         <span class="mvs-step-line" aria-hidden="true"></span>
         <button type="button" class="mvs-step-indicator" data-step="4" id="step-btn-4">
-          <span class="mvs-step-num">4</span>
-          <span class="mvs-step-label" data-i18n="step4Label">Essayer la Magie</span>
+          <span class="mvs-step-num" aria-hidden="true">4</span>
+          <span class="mvs-step-label" data-i18n="step4Label">Try the Magic</span>
         </button>
         <span class="mvs-step-line" aria-hidden="true"></span>
         <button type="button" class="mvs-step-indicator" data-step="5" id="step-btn-5">
-          <span class="mvs-step-num">5</span>
-          <span class="mvs-step-label" data-i18n="step5Label">Prêt !</span>
+          <span class="mvs-step-num" aria-hidden="true">5</span>
+          <span class="mvs-step-label" data-i18n="step5Label">Ready!</span>
         </button>
       </nav>
     </header>
@@ -55,8 +55,8 @@
       <!-- ══════════════════════════════════════════════════════════════════ -->
       <section id="step-panel-1" class="mvs-step-panel active" role="region" aria-labelledby="step-btn-1">
         <div class="mvs-panel-intro">
-          <h2 data-i18n="step1Title">1. Diagnostic du Microphone et Compatibilité Système</h2>
-          <p class="mvs-panel-desc" data-i18n="step1Desc">Vérifiez que Firefox a bien l'autorisation d'accéder à votre matériel microphone avant de commencer.</p>
+          <h2 data-i18n="step1Title">1. Microphone Diagnostic &amp; System Compatibility</h2>
+          <p class="mvs-panel-desc" data-i18n="step1Desc">Check that Firefox has permission to access your microphone hardware before starting.</p>
         </div>
 
         <div class="mvs-card">
@@ -64,33 +64,34 @@
           <div class="mvs-system-info">
             <span class="mvs-os-icon" id="os-icon" aria-hidden="true">💻</span>
             <div class="mvs-os-details">
-              <strong id="os-name-label" data-i18n="osDetecting">Détection du système…</strong>
+              <strong id="os-name-label" data-i18n="osDetecting">Detecting operating system…</strong>
               <span id="os-detail-text" class="mvs-text-muted"></span>
             </div>
           </div>
 
           <!-- Zone de Test Microphone en direct -->
           <div class="mvs-mic-tester">
-            <div class="mvs-mic-visualizer" id="mic-visualizer">
+            <div class="mvs-mic-visualizer" id="mic-visualizer" aria-hidden="true">
               <div class="mvs-waveform-bar"></div>
               <div class="mvs-waveform-bar"></div>
               <div class="mvs-waveform-bar"></div>
               <div class="mvs-waveform-bar"></div>
               <div class="mvs-waveform-bar"></div>
             </div>
-            <p id="mic-status-text" class="mvs-mic-status" role="status" aria-live="polite" data-i18n="micStatusIdle">Cliquez sur « Tester le microphone » et parlez pour vérifier le signal.</p>
+            <p id="mic-status-text" class="mvs-mic-status" role="status" aria-live="polite" data-i18n="micStatusIdle"></p>
             <button type="button" id="btn-test-mic" class="mvs-btn mvs-btn-primary">
               <span class="mvs-btn-icon-symbol" aria-hidden="true">🎙️</span>
-              <span data-i18n="btnTestMic">Tester le microphone</span>
+              <span data-i18n="btnTestMic">Test Microphone</span>
             </button>
           </div>
 
-          <!-- Guide d'autorisation Firefox (affiché en cas de besoin) -->
+          <!-- Guide d'autorisation Firefox par site (F-06 Option B) -->
           <div id="mic-pref-guide" class="mvs-alert mvs-alert-info">
             <div class="mvs-alert-icon" aria-hidden="true">ℹ️</div>
             <div class="mvs-alert-body">
-              <strong data-i18n="prefGuideTitle">Autorisation du microphone par site dans Firefox :</strong>
-              <p data-i18n="prefGuideBody">Conformément à la sécurité de Firefox, l'accès au microphone est demandé lors de la première dictée sur chaque site (ex. Google Docs, Notion, webmail). Cochez la case <strong>« Se souvenir de cette décision »</strong> puis cliquez sur <strong>« Autoriser »</strong> pour ne plus être sollicité sur ce domaine.</p>
+              <strong data-i18n="prefGuideTitle">Per-site microphone permission in Firefox:</strong>
+              <p data-i18n="prefGuideBody"></p>
+              <p class="mvs-mic-origin-notice" data-i18n="micOriginNotice"></p>
             </div>
           </div>
         </div>
@@ -98,7 +99,7 @@
         <footer class="mvs-step-footer">
           <div></div>
           <button type="button" class="mvs-btn mvs-btn-primary mvs-btn-next" data-next="2">
-            <span data-i18n="btnNext">Suivant : Moteur d'IA →</span>
+            <span data-i18n="btnNext">Next →</span>
           </button>
         </footer>
       </section>
@@ -108,32 +109,38 @@
       <!-- ══════════════════════════════════════════════════════════════════ -->
       <section id="step-panel-2" class="mvs-step-panel" role="region" aria-labelledby="step-btn-2">
         <div class="mvs-panel-intro">
-          <h2 data-i18n="step2Title">2. Choix du Moteur d'IA (BYOK)</h2>
-          <p class="mvs-panel-desc" data-i18n="step2Desc">Choisissez votre fournisseur d'intelligence artificielle et saisissez votre clé d'API personnelle sécurisée.</p>
+          <h2 data-i18n="step2Title">2. Choose your AI Engine (BYOK)</h2>
+          <p class="mvs-panel-desc" data-i18n="step2Desc">Select your AI provider and enter your secure personal API key.</p>
         </div>
 
         <div class="mvs-card">
           <!-- Sélection du Fournisseur -->
           <div class="mvs-field">
-            <label for="setup-select-provider" data-i18n="labelSelectProvider">Moteur d'intelligence vocale :</label>
+            <label for="setup-select-provider" data-i18n="labelSelectProvider">Active Provider</label>
             <select id="setup-select-provider" class="mvs-select">
-              <option value="gemini" data-i18n="providerOptionGemini" selected>Google Gemini (Recommandé — Gemini 3.5 Transcribe Live &amp; SMART)</option>
-              <option value="mistral" data-i18n="providerOptionMistral">Mistral AI (Haute fidélité — Voxtral Mini Realtime &amp; Mini)</option>
-              <option value="local" data-i18n="providerOptionLocal">Modèle 100 % Local (Whisper local sur localhost:8000)</option>
+              <option value="gemini" data-i18n="providerOptionGemini" selected>Google Gemini (Recommended — 1-pass SMART Mode)</option>
+              <option value="mistral" data-i18n="providerOptionMistral">Mistral AI (Voxtral Small &amp; Mini Transcribe 3)</option>
+              <option value="local" data-i18n="providerOptionLocal">100% Local Model (Local Whisper on localhost:8000)</option>
             </select>
           </div>
 
           <!-- Panneau 2A : Gemini (Par défaut) -->
           <div id="setup-panel-gemini" class="mvs-provider-box">
             <div class="mvs-field">
-              <label for="setup-gemini-key" data-i18n="labelGeminiApiKey">Clé API Google Gemini (AI Studio) :</label>
+              <label for="setup-gemini-key" data-i18n="labelGeminiApiKey">Google AI Studio API Key</label>
               <div class="mvs-input-group">
-                <input type="password" id="setup-gemini-key" class="mvs-input" placeholder="AIzaSy..." autocomplete="off">
-                <button type="button" id="btn-toggle-setup-gemini-key" class="mvs-btn-icon" title="Afficher/Masquer" aria-label="Afficher ou masquer la clé API Gemini" aria-pressed="false">👁</button>
+                <input type="password" id="setup-gemini-key" class="mvs-input" autocomplete="off" aria-describedby="help-setup-gemini" data-i18n-placeholder="placeholderGeminiApiKey">
+                <button type="button" id="btn-toggle-setup-gemini-key" class="mvs-btn-icon" aria-pressed="false" data-i18n-title="btnToggleVisibility" data-i18n-aria-label="btnToggleVisibility">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </button>
               </div>
-              <p class="mvs-help">
-                <span data-i18n="helpGeminiGet">Obtenez votre clé gratuite en 30 secondes sur </span>
-                <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio</a>.
+              <p id="help-setup-gemini" class="mvs-help">
+                <span data-i18n="helpGeminiGet">Get your free API key in 30 seconds on </span>
+                <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a>
+                <span class="mvs-ext-link-note" data-i18n="externalLinkNotice">(opens in new tab)</span>.
               </p>
             </div>
           </div>
@@ -141,51 +148,57 @@
           <!-- Panneau 2B : Mistral AI -->
           <div id="setup-panel-mistral" class="mvs-provider-box mvs-hidden">
             <div class="mvs-field">
-              <label for="setup-mistral-key" data-i18n="labelMistralApiKey">Clé API Mistral AI :</label>
+              <label for="setup-mistral-key" data-i18n="labelMistralApiKey">Mistral API Key:</label>
               <div class="mvs-input-group">
-                <input type="password" id="setup-mistral-key" class="mvs-input" data-i18n-placeholder="placeholderMistralApiKey" placeholder="Votre clé API Mistral..." autocomplete="off">
-                <button type="button" id="btn-toggle-setup-mistral-key" class="mvs-btn-icon" title="Afficher/Masquer" aria-label="Afficher ou masquer la clé API Mistral" aria-pressed="false">👁</button>
+                <input type="password" id="setup-mistral-key" class="mvs-input" autocomplete="off" aria-describedby="help-setup-mistral-key" data-i18n-placeholder="placeholderMistralApiKey">
+                <button type="button" id="btn-toggle-setup-mistral-key" class="mvs-btn-icon" aria-pressed="false" data-i18n-title="btnToggleVisibility" data-i18n-aria-label="btnToggleVisibility">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </button>
               </div>
-              <p class="mvs-help">
-                <span data-i18n="helpMistralKey">Obtenez votre clé sur console.mistral.ai</span>
-                (<a href="https://console.mistral.ai/api-keys" target="_blank" rel="noopener">console.mistral.ai</a>).
+              <p id="help-setup-mistral-key" class="mvs-help">
+                <span data-i18n="helpMistralKey">Get your personal API key at console.mistral.ai.</span>
+                (<a href="https://console.mistral.ai/api-keys" target="_blank" rel="noopener noreferrer">console.mistral.ai</a>
+                <span class="mvs-ext-link-note" data-i18n="externalLinkNotice">(opens in new tab)</span>).
               </p>
             </div>
 
             <div class="mvs-field">
-              <label for="setup-mistral-model" data-i18n="labelMistralModel">Modèle Mistral (Voxtral 3) :</label>
-              <select id="setup-mistral-model" class="mvs-select">
-                <option value="voxtral-small-transcribe-latest" data-i18n="mistralModelSmall" selected>Voxtral Small Transcribe 3 — Haute précision SOTA (Recommandé)</option>
-                <option value="voxtral-mini-transcribe-latest" data-i18n="mistralModelMini">Voxtral Mini Transcribe 3 — Ultra-rapide &amp; faible latence</option>
+              <label for="setup-mistral-model" data-i18n="labelMistralModel">Mistral Model (Voxtral 3):</label>
+              <select id="setup-mistral-model" class="mvs-select" aria-describedby="help-setup-mistral-model">
+                <option value="voxtral-small-transcribe-3-0" data-i18n="mistralModelSmall" selected>Voxtral Small Transcribe 3</option>
+                <option value="voxtral-mini-transcribe-3-0" data-i18n="mistralModelMini">Voxtral Mini Transcribe 3</option>
               </select>
-              <p class="mvs-help" data-i18n="helpMistralModel">Voxtral Small 3 offre la meilleure précision multilingue (recommandé). Voxtral Mini 3 privilégie la vitesse pure.</p>
+              <p id="help-setup-mistral-model" class="mvs-help" data-i18n="helpMistralModel"></p>
             </div>
           </div>
 
-          <!-- Panneau 2C : Modèle Local -->
+          <!-- Panneau 2C : Modèle Local STT 1-passe -->
           <div id="setup-panel-local" class="mvs-provider-box mvs-hidden">
             <div class="mvs-field">
-              <label for="setup-local-url" data-i18n="labelLocalSttUrl">URL du serveur STT local (Whisper) :</label>
-              <input type="url" id="setup-local-url" class="mvs-input" value="http://localhost:8000">
+              <label for="setup-local-url" data-i18n="labelLocalSttUrl">Local STT Server URL:</label>
+              <input type="url" id="setup-local-url" class="mvs-input" value="http://localhost:8000" aria-describedby="help-setup-local">
             </div>
-            <p class="mvs-help" data-i18n="helpLocalMode">Assurez-vous que votre serveur Whisper (ex: faster-whisper sur :8000) et votre LLM sont démarrés.</p>
+            <p id="help-setup-local" class="mvs-help" data-i18n="helpLocalMode"></p>
           </div>
 
           <!-- Bouton Test Connexion API -->
           <div class="mvs-api-tester">
             <button type="button" id="btn-test-api" class="mvs-btn mvs-btn-secondary">
-              <span data-i18n="btnTestConnection">Tester la connexion</span>
+              <span data-i18n="btnTestConnection">Test Connection</span>
             </button>
-            <span id="api-test-status" class="mvs-api-status" aria-live="polite"></span>
+            <span id="api-test-status" class="mvs-api-status" role="status" aria-live="polite"></span>
           </div>
         </div>
 
         <footer class="mvs-step-footer">
           <button type="button" class="mvs-btn mvs-btn-secondary mvs-btn-prev" data-prev="1">
-            <span data-i18n="btnPrev">← Retour</span>
+            <span data-i18n="btnPrev">← Back</span>
           </button>
           <button type="button" class="mvs-btn mvs-btn-primary mvs-btn-next" data-next="3">
-            <span data-i18n="btnNext">Suivant : Ergonomie &amp; Raccourcis →</span>
+            <span data-i18n="btnNext">Next →</span>
           </button>
         </footer>
       </section>
@@ -195,8 +208,8 @@
       <!-- ══════════════════════════════════════════════════════════════════ -->
       <section id="step-panel-3" class="mvs-step-panel" role="region" aria-labelledby="step-btn-3">
         <div class="mvs-panel-intro">
-          <h2 data-i18n="step3Title">3. Préférences de Dictée &amp; Ergonomie</h2>
-          <p class="mvs-panel-desc" data-i18n="step3Desc">Votre voix est nettoyée et structurée en 1 passe native (< 250 ms) sans latence.</p>
+          <h2 data-i18n="step3Title">3. Dictation Preferences &amp; Ergonomics</h2>
+          <p class="mvs-panel-desc" data-i18n="step3Desc"></p>
         </div>
 
         <div class="mvs-card">
@@ -204,11 +217,9 @@
           <div class="mvs-smart-box">
             <div class="mvs-smart-badge">
               <span class="mvs-badge-icon" aria-hidden="true">✨</span>
-              <strong data-i18n="smartBadgeTitle">Dictée Fluide en 1 Passe Native</strong>
+              <strong data-i18n="smartBadgeTitle">Native Voxtral &amp; SMART Technology</strong>
             </div>
-            <p class="mvs-smart-explanation" data-i18n="smartExplanationText">
-              Inspiré d'outils comme Google Rambler et Mistral Voxtral, vos hésitations (« euh », « ben »), faux départs et répétitions sont gommés naturellement dès la transcription, sans latence ni reformulation artificielle.
-            </p>
+            <p class="mvs-smart-explanation" data-i18n="smartExplanationText"></p>
           </div>
 
           <hr class="mvs-divider">
@@ -216,13 +227,13 @@
           <!-- ── SOUS-SECTION 3B : GOUTTE VOCALE ── -->
           <div class="mvs-field mvs-switch-field">
             <div class="mvs-field-info">
-              <label for="setup-caret-gem-enabled" data-i18n="labelCaretGemEnabled">Afficher la Goutte Vocale au repos sous le curseur</label>
-              <p class="mvs-help" data-i18n="helpCaretGemEnabled">Par défaut, l'extension est furtive et n'apparaît que lors du raccourci clavier.</p>
+              <label for="setup-caret-gem-enabled" data-i18n="labelCaretGemEnabled">Show Voice Caret Gem in active field when idle</label>
+              <p id="help-setup-caret-gem" class="mvs-help" data-i18n="helpCaretGemEnabled"></p>
             </div>
-            <label class="mvs-switch" aria-label="Afficher la Goutte Vocale au repos sous le curseur">
-              <input type="checkbox" id="setup-caret-gem-enabled" role="switch">
-              <span class="mvs-slider"></span>
-            </label>
+            <span class="mvs-switch">
+              <input type="checkbox" id="setup-caret-gem-enabled" role="switch" aria-describedby="help-setup-caret-gem">
+              <span class="mvs-slider" aria-hidden="true"></span>
+            </span>
           </div>
 
           <hr class="mvs-divider">
@@ -230,19 +241,19 @@
           <div class="mvs-shortcut-preview">
             <span class="mvs-shortcut-icon" aria-hidden="true">⌨️</span>
             <div>
-              <strong data-i18n="shortcutLabel">Raccourci de dictée rapide :</strong>
+              <strong data-i18n="shortcutLabel">Quick Dictation Shortcut:</strong>
               <kbd id="setup-shortcut-badge">Alt + Shift + S</kbd>
-              <span class="mvs-text-muted" data-i18n="shortcutDescWeb">(ou Alt + Shift + D / Goutte Vocale au repos configurable)</span>
+              <span id="setup-shortcut-alt" class="mvs-text-muted" data-i18n="shortcutDescWeb"></span>
             </div>
           </div>
         </div>
 
         <footer class="mvs-step-footer">
           <button type="button" class="mvs-btn mvs-btn-secondary mvs-btn-prev" data-prev="2">
-            <span data-i18n="btnPrev">← Retour</span>
+            <span data-i18n="btnPrev">← Back</span>
           </button>
           <button type="button" class="mvs-btn mvs-btn-primary mvs-btn-next" data-next="4">
-            <span data-i18n="btnNext">Suivant : Essayer la Magie →</span>
+            <span data-i18n="btnNext">Next →</span>
           </button>
         </footer>
       </section>
@@ -252,22 +263,20 @@
       <!-- ══════════════════════════════════════════════════════════════════ -->
       <section id="step-panel-4" class="mvs-step-panel" role="region" aria-labelledby="step-btn-4">
         <div class="mvs-panel-intro">
-          <h2 data-i18n="step4Title">4. Essayez la Magie en direct ! ✨</h2>
-          <p class="mvs-panel-desc" data-i18n="step4Desc">Faites le test vous-même : lisez cette phrase à voix haute avec ses hésitations pour voir le texte nettoyé en temps réel.</p>
+          <h2 data-i18n="step4Title">4. Try the Magic Live!</h2>
+          <p class="mvs-panel-desc" data-i18n="step4Desc"></p>
         </div>
 
         <div class="mvs-card mvs-demo-container">
           <!-- Phrase test suggérée -->
           <div class="mvs-demo-prompt-card">
-            <span class="mvs-demo-prompt-label" data-i18n="demoPromptLabel">💬 Lisez cette phrase à voix haute :</span>
-            <p class="mvs-demo-prompt-text" id="demo-prompt-text" data-i18n="demoPromptText">
-              « Bonjour Marc, euh... peux-tu me faire un retour sur le devis... non pardon, sur le rapport financier d'ici vendredi à 14 heures ? Merci d'avance ! »
-            </p>
+            <span class="mvs-demo-prompt-label" data-i18n="demoPromptLabel"></span>
+            <p class="mvs-demo-prompt-text" id="demo-prompt-text" data-i18n="demoPromptText"></p>
           </div>
 
           <!-- Zone d'enregistrement démonstration -->
           <div class="mvs-demo-recorder">
-            <div class="mvs-mic-visualizer" id="demo-visualizer">
+            <div class="mvs-mic-visualizer" id="demo-visualizer" aria-hidden="true">
               <div class="mvs-waveform-bar"></div>
               <div class="mvs-waveform-bar"></div>
               <div class="mvs-waveform-bar"></div>
@@ -275,11 +284,11 @@
               <div class="mvs-waveform-bar"></div>
             </div>
 
-            <p id="demo-status-text" class="mvs-mic-status" role="status" aria-live="polite" data-i18n="demoStatusIdle">Cliquez sur « Lire la phrase » et parlez à voix haute.</p>
+            <p id="demo-status-text" class="mvs-mic-status" role="status" aria-live="polite" data-i18n="demoStatusIdle"></p>
 
             <button type="button" id="btn-demo-record" class="mvs-btn mvs-btn-primary">
               <span class="mvs-btn-icon-symbol" aria-hidden="true">🎙️</span>
-              <span id="btn-demo-label" data-i18n="btnDemoRecord">Lire la phrase à voix haute</span>
+              <span id="btn-demo-label" data-i18n="btnDemoRecord">Read sentence out loud</span>
             </button>
           </div>
 
@@ -287,25 +296,25 @@
           <div id="demo-result-box" class="mvs-demo-result-box mvs-hidden">
             <div class="mvs-demo-result-header">
               <span class="mvs-badge-icon" aria-hidden="true">✨</span>
-              <strong data-i18n="demoResultTitle">Résultat nettoyé par Magic Voice Scriber :</strong>
+              <strong data-i18n="demoResultTitle"></strong>
             </div>
             <div class="mvs-demo-result-content" id="demo-result-content" aria-live="polite"></div>
             <div class="mvs-demo-badges">
-              <span class="mvs-result-pill" data-i18n="demoBadgeHesitations">Hésitations « euh » gommées ✓</span>
-              <span class="mvs-result-pill" data-i18n="demoBadgeAutocorrect">Auto-correction résolue ✓</span>
-              <span class="mvs-result-pill" data-i18n="demoBadgePunctuation">Ponctuation appliquée ✓</span>
+              <span class="mvs-result-pill" data-i18n="demoBadgeHesitations"></span>
+              <span class="mvs-result-pill" data-i18n="demoBadgeAutocorrect"></span>
+              <span class="mvs-result-pill" data-i18n="demoBadgePunctuation"></span>
             </div>
           </div>
         </div>
 
         <footer class="mvs-step-footer">
           <button type="button" class="mvs-btn mvs-btn-secondary mvs-btn-prev" data-prev="3">
-            <span data-i18n="btnPrev">← Retour</span>
+            <span data-i18n="btnPrev">← Back</span>
           </button>
           <div class="mvs-step-footer-actions">
-            <button type="button" class="mvs-btn-link mvs-btn-next" data-next="5" data-i18n="btnSkipDemo">Passer l'essai →</button>
+            <button type="button" class="mvs-btn-link mvs-btn-next" data-next="5" data-i18n="btnSkipDemo">Skip demo →</button>
             <button type="button" class="mvs-btn mvs-btn-primary mvs-btn-next" data-next="5">
-              <span data-i18n="btnNextReady">Suivant : C'est prêt ! →</span>
+              <span data-i18n="btnNextReady">Next: All ready! →</span>
             </button>
           </div>
         </footer>
@@ -316,35 +325,35 @@
       <!-- ══════════════════════════════════════════════════════════════════ -->
       <section id="step-panel-5" class="mvs-step-panel" role="region" aria-labelledby="step-btn-5">
         <div class="mvs-panel-intro">
-          <h2 data-i18n="step5Title">5. Tout est prêt ! 🎉</h2>
-          <p class="mvs-panel-desc" data-i18n="step5Desc">Votre environnement de dictée vocale sémantique est entièrement configuré pour Firefox.</p>
+          <h2 data-i18n="step5Title">5. All ready!</h2>
+          <p class="mvs-panel-desc" data-i18n="step5Desc"></p>
         </div>
 
         <div class="mvs-card mvs-ready-card">
           <div class="mvs-ready-badge" aria-hidden="true">✨</div>
-          <h3 data-i18n="readyHeadingWeb">Comment dicter sur le Web ?</h3>
+          <h3 data-i18n="readyHeadingWeb">How to dictate on the Web?</h3>
           <ol class="mvs-ready-steps">
             <li>
-              <strong data-i18n="readyStep1TitleWeb">1. Cliquez dans n'importe quel champ de texte</strong>
-              <p data-i18n="readyStep1DescWeb">Placez votre curseur dans un champ ou éditeur (ChatGPT, Claude, Notion, Google Docs, Gmail, Slack, forums, etc.).</p>
+              <strong data-i18n="readyStep1TitleWeb"></strong>
+              <p data-i18n="readyStep1DescWeb"></p>
             </li>
             <li>
-              <strong data-i18n="readyStep2TitleWeb">2. Lancez la prise de parole</strong>
-              <p data-i18n="readyStep2DescWeb">Appuyez sur <kbd>Alt+Shift+S</kbd> (Mac: <kbd>⌥⇧S</kbd>). Parlez librement sans vous soucier des hésitations ni des répétitions.</p>
+              <strong data-i18n="readyStep2TitleWeb"></strong>
+              <p id="ready-step2-shortcut-desc" data-i18n="readyStep2DescWeb"></p>
             </li>
             <li>
-              <strong data-i18n="readyStep3TitleWeb">3. Insertion instantanée</strong>
-              <p data-i18n="readyStep3DescWeb">Appuyez sur Entrée ou cliquez sur la pilule sonore : votre texte nettoyé et ponctué s'insère directement au curseur !</p>
+              <strong data-i18n="readyStep3TitleWeb"></strong>
+              <p data-i18n="readyStep3DescWeb"></p>
             </li>
           </ol>
         </div>
 
         <footer class="mvs-step-footer">
           <button type="button" class="mvs-btn mvs-btn-secondary mvs-btn-prev" data-prev="4">
-            <span data-i18n="btnPrev">← Retour</span>
+            <span data-i18n="btnPrev">← Back</span>
           </button>
           <button type="button" id="btn-finish-setup" class="mvs-btn mvs-btn-primary">
-            <span data-i18n="btnFinishSetup">Enregistrer et commencer à dicter ✓</span>
+            <span data-i18n="btnFinishSetup">Save &amp; Start Dictating</span>
           </button>
         </footer>
       </section>

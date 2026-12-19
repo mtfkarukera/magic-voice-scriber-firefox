@@ -41,8 +41,26 @@ FILES=(
 )
 
 # ── 3. Garde-fou Anti-Leak : interdire DEBUG = true en production ───────────
-if grep -nE '(const|let|var)?[[:space:]]*DEBUG[[:space:]]*=[[:space:]]*true' background.js mvs-providers.js options/options.js popup/popup.js setup/setup.js content/content-injected.js 2>/dev/null; then
+JS_RUNTIME=(
+  background.js
+  mvs-providers.js
+  options/options.js
+  popup/popup.js
+  setup/setup.js
+  content/content-injected.js
+)
+# Vérifie la présence de tous les scripts runtime avant analyse (pas de stderr masqué)
+for f in "${JS_RUNTIME[@]}"; do
+  if [ ! -f "$f" ]; then
+    echo "❌ ABANDON : fichier runtime manquant : $f" >&2
+    exit 1
+  fi
+done
+# Détecte toute constante DEBUG activée à la valeur booléenne vraie (hors lignes de commentaire)
+DEBUG_HITS=$(grep -HnE '(^|[^a-zA-Z0-9_$])DEBUG[[:space:]]*[:=][[:space:]]*true([^a-zA-Z0-9_$]|$)' "${JS_RUNTIME[@]}" | grep -vE '^[^:]+:[0-9]+:[[:space:]]*(//|\*|/\*)' || true)
+if [ -n "${DEBUG_HITS}" ]; then
   echo "❌ ABANDON : DEBUG = true détecté dans le code source. Repasser à false avant de packager." >&2
+  echo "${DEBUG_HITS}" >&2
   exit 1
 fi
 

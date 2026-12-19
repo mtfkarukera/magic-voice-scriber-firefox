@@ -2,58 +2,85 @@
  * Magic Voice Scriber — Feuille de Style de l'Assistant de Configuration (Wizard)
  * ═════════════════════════════════════════════════════════════════════════════════
  *
- * Design épuré, Glassmorphism, animations fluides et pleine conformité WCAG 2.1 AA.
+ * Rendu tonal opaque, palette unifiée --mvs-brand-*, transitions explicites,
+ * respect de prefers-reduced-motion et conformité WCAG 2.1 AA / 1.4.11.
+ *
  * Auteur : MTF Karukera
  */
 
 :root {
+  /* Tokens de marque unifiés Magic Voice Scriber (thème clair) */
+  --mvs-brand-accent: #b44304;
+  --mvs-brand-accent-hover: #9a3412;
+  --mvs-brand-on-accent: #ffffff;
+  --mvs-brand-accent-subtle: rgba(180, 67, 4, 0.10);
+  --mvs-brand-accent-text: #9a3412;
+  --mvs-brand-text-secondary: #475569;
+  --mvs-brand-success: #047857;
+  --mvs-brand-success-badge-bg: #047857;
+  --mvs-brand-warning: #b45309;
+  --mvs-brand-error: #b91c1c;
+
+  /* Alias sémantiques de l'assistant Setup */
   --setup-bg: #f8fafc;
   --setup-card-bg: #ffffff;
-  --setup-card-border: #e2e8f0;
+  --setup-card-border: #cbd5e1;
   --setup-panel-bg: #f1f5f9;
   --setup-text-main: #0f172a;
   --setup-text-sub: #334155;
-  --setup-text-muted: #475569;
-  --setup-accent: #b44304;
-  --setup-accent-hover: #9a3412;
-  --setup-accent-subtle: rgba(180, 67, 4, 0.1);
-  --setup-success: #10b981;
-  --setup-success-bg: rgba(16, 185, 129, 0.12);
-  --setup-warning: #f59e0b;
-  --setup-warning-bg: rgba(245, 158, 11, 0.12);
-  --setup-info: #0284c7;
-  --setup-info-bg: rgba(2, 132, 199, 0.1);
+  --setup-text-muted: var(--mvs-brand-text-secondary);
+  --setup-accent: var(--mvs-brand-accent);
+  --setup-accent-hover: var(--mvs-brand-accent-hover);
+  --setup-accent-subtle: var(--mvs-brand-accent-subtle);
+  --setup-success: var(--mvs-brand-success);
+  --setup-success-bg: #ecfdf5;
+  --setup-warning: var(--mvs-brand-warning);
+  --setup-warning-bg: #fffbeb;
+  --setup-info: #0369a1;
+  --setup-info-bg: #f0f9ff;
   --setup-code-bg: #e2e8f0;
+  --mvs-switch-track: #64748b;
+  --mvs-switch-border: #64748b;
+  --mvs-switch-thumb: #ffffff;
+  --mvs-switch-thumb-checked: #ffffff;
+  --mvs-switch-hover-bg: rgba(180, 67, 4, 0.05);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
+    /* Tokens de marque unifiés Magic Voice Scriber (thème sombre) */
+    --mvs-brand-accent: #f97316;
+    --mvs-brand-accent-hover: #fb923c;
+    --mvs-brand-on-accent: #0f172a;
+    --mvs-brand-accent-subtle: rgba(249, 115, 22, 0.18);
+    --mvs-brand-accent-text: #fdba74;
+    --mvs-brand-text-secondary: #cbd5e1;
+    --mvs-brand-success: #34d399;
+    --mvs-brand-success-badge-bg: #047857;
+    --mvs-brand-warning: #fbbf24;
+    --mvs-brand-error: #fca5a5;
+
     --setup-bg: #0b1120;
     --setup-card-bg: #1e293b;
     --setup-card-border: #334155;
     --setup-panel-bg: #0f172a;
     --setup-text-main: #f8fafc;
     --setup-text-sub: #cbd5e1;
-    --setup-text-muted: #94a3b8;
-    --setup-accent: #f97316;
-    --setup-accent-hover: #fb923c;
-    --setup-accent-subtle: rgba(249, 115, 22, 0.18);
-    --setup-success: #34d399;
-    --setup-success-bg: rgba(52, 211, 153, 0.16);
-    --setup-warning: #fbbf24;
-    --setup-warning-bg: rgba(251, 191, 36, 0.16);
+    --setup-text-muted: var(--mvs-brand-text-secondary);
+    --setup-success-bg: rgba(4, 120, 87, 0.25);
+    --setup-warning-bg: rgba(180, 83, 9, 0.25);
     --setup-info: #38bdf8;
-    --setup-info-bg: rgba(56, 189, 248, 0.16);
+    --setup-info-bg: rgba(56, 189, 248, 0.14);
     --setup-code-bg: #0f172a;
+    --mvs-switch-track: #334155;
+    --mvs-switch-border: #94a3b8;
+    --mvs-switch-thumb: #f8fafc;
+    --mvs-switch-thumb-checked: #0f172a;
+    --mvs-switch-hover-bg: rgba(249, 115, 22, 0.08);
   }
 
   .mvs-btn-primary {
-    color: #0f172a;
     font-weight: 700;
-  }
-
-  .mvs-step-indicator.active .mvs-step-num {
-    color: #0f172a;
   }
 }
 
@@ -94,7 +121,7 @@ body {
 .mvs-setup-logo {
   flex-shrink: 0;
   border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(234, 101, 18, 0.2);
+  box-shadow: 0 4px 12px rgba(180, 67, 4, 0.2);
 }
 
 .mvs-header-brand h1 {
@@ -133,7 +160,7 @@ body {
   cursor: pointer;
   padding: 6px 10px;
   border-radius: 8px;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease;
 }
 
 .mvs-step-indicator:hover {
@@ -149,23 +176,26 @@ body {
   height: 24px;
   border-radius: 50%;
   background: var(--setup-panel-bg);
-  color: var(--setup-text-muted);
+  border: 1px solid var(--mvs-switch-border);
+  color: var(--setup-text-main);
   font-size: 12px;
   font-weight: 700;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .mvs-step-indicator.active {
-  color: var(--setup-accent);
+  color: var(--mvs-brand-accent-text);
 }
 
 .mvs-step-indicator.active .mvs-step-num {
-  background: var(--setup-accent);
-  color: #ffffff;
+  background: var(--mvs-brand-accent);
+  border-color: var(--mvs-brand-accent);
+  color: var(--mvs-brand-on-accent);
 }
 
 .mvs-step-indicator.completed .mvs-step-num {
-  background: var(--setup-success);
+  background: var(--mvs-brand-success-badge-bg);
+  border-color: var(--mvs-brand-success-badge-bg);
   color: #ffffff;
 }
 
@@ -213,7 +243,7 @@ body {
   margin-top: 4px;
 }
 
-/* ── Cards ── */
+/* ── Cartes (rendu tonal opaque sans backdrop-filter) ── */
 .mvs-card {
   background: var(--setup-card-bg);
   border: 1px solid var(--setup-card-border);
@@ -251,7 +281,7 @@ body {
   align-items: center;
   text-align: center;
   padding: 24px 16px;
-  border: 2px dashed var(--setup-card-border);
+  border: 2px dashed var(--mvs-switch-border);
   border-radius: 12px;
   margin-bottom: 20px;
   background: var(--setup-panel-bg);
@@ -282,6 +312,19 @@ body {
   margin-bottom: 16px;
 }
 
+/* États sémantiques contrastés du diagnostic micro (remplace les couleurs inline) */
+.mvs-mic-status-title.is-warning {
+  color: var(--mvs-brand-warning);
+}
+
+.mvs-mic-status-title.is-success {
+  color: var(--mvs-brand-success);
+}
+
+.mvs-mic-status-title.is-error {
+  color: var(--mvs-brand-error);
+}
+
 /* ── Alertes ── */
 .mvs-alert {
   display: flex;
@@ -298,84 +341,18 @@ body {
   flex-shrink: 0;
 }
 
-.mvs-alert-warning {
-  background: var(--setup-warning-bg);
-  border: 1px solid var(--setup-warning);
-  color: var(--setup-text-main);
-}
-
 .mvs-alert-info {
   background: var(--setup-info-bg);
   border: 1px solid var(--setup-info);
   color: var(--setup-text-main);
 }
 
-.mvs-code-snippet,
-.mvs-pref-copy-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  background: var(--setup-code-bg);
-  padding: 8px 12px;
-  border-radius: 8px;
-  margin-top: 10px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 12px;
-  overflow-x: auto;
-}
-
-.mvs-btn-inline-copy {
-  flex-shrink: 0;
-  background: var(--setup-card-bg);
-  border: 1px solid var(--setup-card-border);
+.mvs-mic-origin-notice {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--setup-card-border);
+  font-weight: 600;
   color: var(--setup-text-main);
-  padding: 6px 12px;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.mvs-btn-inline-copy:hover {
-  background: var(--setup-accent-subtle);
-  border-color: var(--setup-accent);
-  color: var(--setup-accent);
-}
-
-.mvs-alert-actions {
-  margin-top: 10px;
-  margin-bottom: 6px;
-}
-
-.mvs-btn-tutorial {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(234, 88, 12, 0.12);
-  border: 1px solid rgba(234, 88, 12, 0.35);
-  color: #ea580c;
-  padding: 8px 14px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: none;
-  transition: all 0.2s ease;
-}
-
-.mvs-btn-tutorial:hover {
-  background: rgba(234, 88, 12, 0.22);
-  border-color: #ea580c;
-  color: #c2410c;
-  transform: translateY(-1px);
-}
-
-.mvs-alert-subtext {
-  font-size: 12px;
-  opacity: 0.9;
-  margin-top: 10px;
-  margin-bottom: 4px;
 }
 
 /* ── Formulaires & Sélecteurs ── */
@@ -395,19 +372,19 @@ body {
 .mvs-select {
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid var(--setup-card-border);
+  border: 1px solid var(--mvs-switch-border);
   border-radius: 8px;
   background: var(--setup-panel-bg);
   color: var(--setup-text-main);
   font-size: 14px;
-  outline: none;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.mvs-input:focus,
-.mvs-select:focus {
+.mvs-input:focus-visible,
+.mvs-select:focus-visible {
+  outline: 2px solid var(--setup-accent);
+  outline-offset: 2px;
   border-color: var(--setup-accent);
-  box-shadow: 0 0 0 3px var(--setup-accent-subtle);
 }
 
 .mvs-input-group {
@@ -416,12 +393,23 @@ body {
 }
 
 .mvs-btn-icon {
+  min-width: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: var(--setup-panel-bg);
-  border: 1px solid var(--setup-card-border);
+  border: 1px solid var(--mvs-switch-border);
+  color: var(--setup-text-sub);
   border-radius: 8px;
   padding: 0 12px;
   cursor: pointer;
-  font-size: 14px;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.mvs-btn-icon:hover {
+  border-color: var(--setup-accent);
+  color: var(--mvs-brand-accent-text);
+  background: var(--setup-accent-subtle);
 }
 
 .mvs-help {
@@ -431,13 +419,20 @@ body {
 }
 
 .mvs-help a {
-  color: var(--setup-accent);
+  color: var(--mvs-brand-accent-text);
   text-decoration: underline;
+  font-weight: 600;
+}
+
+.mvs-ext-link-note {
+  color: var(--setup-text-muted);
+  font-size: 11.5px;
 }
 
 .mvs-api-tester {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 12px;
   margin-top: 20px;
 }
@@ -448,11 +443,11 @@ body {
 }
 
 .mvs-api-status.success {
-  color: var(--setup-success);
+  color: var(--mvs-brand-success);
 }
 
 .mvs-api-status.error {
-  color: #ef4444;
+  color: var(--mvs-brand-error);
 }
 
 /* ── Interrupteurs Switches dans le Setup ── */
@@ -466,13 +461,14 @@ body {
   background: var(--setup-panel-bg);
   border: 1px solid var(--setup-card-border);
   border-radius: 12px;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+              background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   box-sizing: border-box;
 }
 
 .mvs-switch-field:hover {
-  border-color: rgba(249, 115, 22, 0.35);
-  background: rgba(255, 255, 255, 0.035);
+  border-color: var(--setup-accent);
+  background: var(--mvs-switch-hover-bg);
 }
 
 .mvs-field-info {
@@ -506,20 +502,27 @@ body {
 }
 
 .mvs-switch input {
+  position: absolute;
+  inset: 0;
   opacity: 0;
-  width: 0;
-  height: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+  z-index: 1;
 }
 
 .mvs-slider {
   position: absolute;
-  cursor: pointer;
+  pointer-events: none;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: var(--setup-card-border);
-  transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  background-color: var(--mvs-switch-track);
+  border: 1px solid var(--mvs-switch-border);
+  transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   border-radius: 24px;
 }
 
@@ -528,19 +531,22 @@ body {
   content: "";
   height: 18px;
   width: 18px;
-  left: 3px;
-  bottom: 3px;
-  background-color: #ffffff;
-  transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  left: 2px;
+  top: 2px;
+  background-color: var(--mvs-switch-thumb);
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+              background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   border-radius: 50%;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
 }
 
 .mvs-switch input:checked + .mvs-slider {
   background-color: var(--setup-accent);
+  border-color: var(--setup-accent);
 }
 
 .mvs-switch input:checked + .mvs-slider:before {
+  background-color: var(--mvs-switch-thumb-checked);
   transform: translateX(20px);
 }
 
@@ -572,18 +578,18 @@ body {
 kbd {
   display: inline-block;
   background: var(--setup-card-bg);
-  border: 1px solid var(--setup-card-border);
+  border: 1px solid var(--mvs-switch-border);
   border-bottom-width: 2px;
   padding: 4px 8px;
   border-radius: 6px;
   font-family: inherit;
   font-size: 12px;
   font-weight: 700;
-  color: var(--setup-accent);
+  color: var(--mvs-brand-accent-text);
   margin: 0 4px;
 }
 
-/* ── Étape 4 Récapitulatif ── */
+/* ── Étape 5 Récapitulatif ── */
 .mvs-ready-card {
   text-align: left;
 }
@@ -606,7 +612,7 @@ kbd {
 
 .mvs-ready-steps li {
   margin-bottom: 16px;
-  padding-left: 8px;
+  padding-left: 10px;
   border-left: 2px solid var(--setup-accent);
 }
 
@@ -632,36 +638,37 @@ kbd {
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  border: none;
-  transition: all 0.2s ease;
+  border: 1px solid transparent;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .mvs-btn:focus-visible,
-.mvs-btn-inline-copy:focus-visible,
 .mvs-step-indicator:focus-visible,
-.mvs-btn-tutorial:focus-visible,
-.mvs-btn-icon:focus-visible {
+.mvs-btn-icon:focus-visible,
+.mvs-btn-link:focus-visible,
+.mvs-help a:focus-visible {
   outline: 2px solid var(--setup-accent);
   outline-offset: 2px;
 }
 
 .mvs-btn-primary {
-  background: var(--setup-accent);
-  color: #ffffff;
+  background: var(--mvs-brand-accent);
+  color: var(--mvs-brand-on-accent);
 }
 
 .mvs-btn-primary:hover {
-  background: var(--setup-accent-hover);
+  background: var(--mvs-brand-accent-hover);
 }
 
 .mvs-btn-secondary {
   background: var(--setup-panel-bg);
-  border: 1px solid var(--setup-card-border);
+  border-color: var(--mvs-switch-border);
   color: var(--setup-text-main);
 }
 
 .mvs-btn-secondary:hover {
-  background: var(--setup-card-border);
+  background: var(--setup-accent-subtle);
+  border-color: var(--setup-accent);
 }
 
 .mvs-step-footer {
@@ -686,17 +693,18 @@ kbd {
   cursor: pointer;
   text-decoration: underline;
   padding: 6px 10px;
+  border-radius: 6px;
   transition: color 0.2s ease;
 }
 
 .mvs-btn-link:hover {
-  color: var(--setup-accent);
+  color: var(--mvs-brand-accent-text);
 }
 
-/* ── Panneau SMART Gemini & Modes LLM Conditionnels ── */
+/* ── Panneau SMART Gemini & Voxtral ── */
 .mvs-smart-box {
-  background: linear-gradient(135deg, rgba(234, 88, 12, 0.08) 0%, rgba(249, 115, 22, 0.02) 100%);
-  border: 1px solid rgba(234, 88, 12, 0.25);
+  background: var(--setup-accent-subtle);
+  border: 1px solid var(--setup-accent);
   border-radius: 12px;
   padding: 20px;
   margin-bottom: 20px;
@@ -707,12 +715,12 @@ kbd {
   align-items: center;
   gap: 8px;
   background: var(--setup-card-bg);
-  border: 1px solid rgba(234, 88, 12, 0.3);
+  border: 1px solid var(--setup-accent);
   padding: 6px 12px;
   border-radius: 20px;
   margin-bottom: 12px;
   font-size: 13px;
-  color: var(--setup-accent);
+  color: var(--mvs-brand-accent-text);
 }
 
 .mvs-badge-icon {
@@ -745,7 +753,7 @@ kbd {
   display: block;
   font-size: 12.5px;
   font-weight: 700;
-  color: var(--setup-accent);
+  color: var(--mvs-brand-accent-text);
   text-transform: uppercase;
   letter-spacing: 0.5px;
   margin-bottom: 8px;
@@ -766,7 +774,7 @@ kbd {
   align-items: center;
   text-align: center;
   padding: 24px 16px;
-  border: 2px dashed var(--setup-card-border);
+  border: 2px dashed var(--mvs-switch-border);
   border-radius: 12px;
   background: var(--setup-panel-bg);
 }
@@ -788,7 +796,7 @@ kbd {
   align-items: center;
   gap: 8px;
   font-size: 13.5px;
-  color: var(--setup-accent);
+  color: var(--mvs-brand-accent-text);
   margin-bottom: 12px;
 }
 
@@ -813,9 +821,9 @@ kbd {
 .mvs-result-pill {
   font-size: 12px;
   font-weight: 600;
-  color: var(--setup-success);
-  background: rgba(16, 185, 129, 0.12);
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: var(--mvs-brand-success);
+  background: var(--setup-success-bg);
+  border: 1px solid var(--mvs-brand-success);
   padding: 4px 10px;
   border-radius: 20px;
 }
@@ -830,10 +838,29 @@ kbd {
   font-size: 12px;
 }
 
-/* ── Responsive Écran Étroit ── */
+/* ── Responsive Écran Étroit (préserve le nom accessible des étapes) ── */
 @media (max-width: 640px) {
   .mvs-step-label {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
   }
 }
 
+/* ── Respect de la préférence de mouvement réduit ── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

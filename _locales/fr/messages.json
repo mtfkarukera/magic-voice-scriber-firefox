@@ -1,7 +1,35 @@
 {
+  "apiTestCheckKey": {
+    "message": "Vérifiez votre clé d'API.",
+    "description": "Détail par défaut échec test API"
+  },
+  "apiTestChecking": {
+    "message": "Vérification en cours…",
+    "description": "Statut vérification API"
+  },
+  "apiTestFailedPrefix": {
+    "message": "Échec de connexion :",
+    "description": "Préfixe échec test API"
+  },
+  "apiTestNetworkError": {
+    "message": "Erreur réseau : impossible de joindre le service.",
+    "description": "Erreur réseau test API"
+  },
+  "apiTestSuccess": {
+    "message": "Connexion réussie. Prêt à l'emploi.",
+    "description": "Statut succès test API"
+  },
   "badgeDefault": {
     "message": "Par défaut",
     "description": "Texte du badge par défaut"
+  },
+  "badgeLocal": {
+    "message": "Localhost (Whisper)",
+    "description": "Badge du fournisseur Local"
+  },
+  "badgeMistral": {
+    "message": "Mistral AI (Voxtral 3)",
+    "description": "Badge du fournisseur Mistral"
   },
   "badgePermissionWarnTitle": {
     "message": "Autorisation requise — Cliquez pour autoriser en 1 clic",
@@ -79,9 +107,27 @@
     "message": "📖 Consulter le tutoriel pas-à-pas (Migration profil & Pinning APT) →",
     "description": "Bouton tutoriel Ubuntu Snap deb"
   },
+  "btnRemoveDomain": {
+    "message": "Supprimer $DOMAIN$",
+    "description": "Libellé accessible du bouton supprimer un site exclu",
+    "placeholders": {
+      "domain": {
+        "content": "$1",
+        "example": "exemple.com"
+      }
+    }
+  },
+  "btnSaveError": {
+    "message": "Erreur lors de la sauvegarde",
+    "description": "Bouton erreur sauvegarde setup"
+  },
   "btnSaveOptions": {
     "message": "Enregistrer les paramètres",
     "description": "Bouton enregistrer"
+  },
+  "btnSaving": {
+    "message": "Enregistrement en cours…",
+    "description": "Bouton finalisation en cours"
   },
   "btnSettingsTitle": {
     "message": "Ouvrir les paramètres",
@@ -94,6 +140,10 @@
   "btnStopLabel": {
     "message": "Terminer & Insérer",
     "description": "Libellé du bouton terminer"
+  },
+  "btnStopTestMic": {
+    "message": "Arrêter le test",
+    "description": "Bouton arrêt du test micro"
   },
   "btnStopTitle": {
     "message": "Arrêter l'enregistrement et insérer le texte propre (Entrée)",
@@ -111,6 +161,14 @@
     "message": "Afficher / Masquer la clé API",
     "description": "Infobulle du bouton afficher/masquer"
   },
+  "btnToggleVisibility": {
+    "message": "Afficher / masquer la clé API",
+    "description": "Libellé accessible du bouton visibilité clé API"
+  },
+  "caretStartDictation": {
+    "message": "Démarrer la dictée vocale (Alt+Shift+S)",
+    "description": "Libellé accessible de la Goutte Vocale"
+  },
   "cmdCopied": {
     "message": "Commande copiée ✓",
     "description": "Notification copie commande bash"
@@ -124,7 +182,7 @@
     "description": "Libellé court du bouton dans la barre d'action de rédaction"
   },
   "composeActionTitle": {
-    "message": "PC : Alt+Maj+S • Mac : ⌘⇧S ou ⌥⇧S",
+    "message": "PC : Alt+Maj+S • Mac : ⌃⇧S ou ⌃⇧D",
     "description": "Infobulle du bouton de rédaction"
   },
   "demoBadgeAutocorrect": {
@@ -139,6 +197,18 @@
     "message": "Ponctuation appliquée ✓",
     "description": "Badge ponctuation"
   },
+  "demoBtnProcessing": {
+    "message": "Traitement IA en cours…",
+    "description": "Bouton démo pendant le traitement"
+  },
+  "demoErrMic": {
+    "message": "Impossible d'accéder au micro. Vérifiez vos autorisations à l'étape 1.",
+    "description": "Erreur micro étape démo"
+  },
+  "demoErrTooShort": {
+    "message": "Aucun son suffisant capté. Réessayez en parlant bien distinctement.",
+    "description": "Erreur audio démo trop court"
+  },
   "demoPromptLabel": {
     "message": "💬 Lisez cette phrase à voix haute :",
     "description": "Label de la consigne démo"
@@ -150,6 +220,14 @@
   "demoResultTitle": {
     "message": "Résultat nettoyé par Magic Voice Scriber :",
     "description": "Titre du résultat de la démo"
+  },
+  "demoStatusEmpty": {
+    "message": "Le moteur n'a retourné aucun texte. Vérifiez votre clé API à l'étape 2.",
+    "description": "Statut démo sans texte"
+  },
+  "demoStatusErrorPrefix": {
+    "message": "Échec de transcription :",
+    "description": "Préfixe erreur transcription démo"
   },
   "demoStatusIdle": {
     "message": "Cliquez sur « Lire la phrase » et parlez à voix haute.",
@@ -163,6 +241,10 @@
     "message": "Enregistrement en cours… Lisez la phrase à voix haute.",
     "description": "Statut enregistrement démo"
   },
+  "demoStatusSuccess": {
+    "message": "Transcription et nettoyage sémantique réussis.",
+    "description": "Statut succès démo"
+  },
   "domainAlreadyExcluded": {
     "message": "Ce domaine est déjà dans la liste des exclusions.",
     "description": "Erreur domaine déjà présent"
@@ -175,9 +257,17 @@
     "message": "Enregistrement trop court ou silencieux. Veuillez réessayer.",
     "description": "Erreur lorsque l'enregistrement ne contient pas de données audio exploitables"
   },
+  "errorGeneric": {
+    "message": "Erreur de transcription. Veuillez réessayer.",
+    "description": "Erreur générique de transcription"
+  },
   "errorInsertFailed": {
-    "message": "Impossible d'insérer le texte dans l'éditeur de courriel.",
-    "description": "Erreur lors de l'insertion DOM"
+    "message": "Impossible d'insérer le texte dans le champ de saisie actif.",
+    "description": "Erreur lors de l'insertion DOM dans la page web"
+  },
+  "errorMicDenied": {
+    "message": "Accès au microphone refusé. Autorisez le micro pour ce site dans Firefox.",
+    "description": "Erreur permission microphone refusée"
   },
   "errorMicPermission": {
     "message": "Accès au microphone refusé. Veuillez autoriser l'accès au microphone.",
@@ -190,6 +280,10 @@
   "errorNoAudio": {
     "message": "Aucun son détecté. Veuillez parler et réessayer.",
     "description": "Erreur lorsque l'audio est vide"
+  },
+  "errorPermissionRequired": {
+    "message": "Autorisation réseau requise pour contacter ce moteur. Veuillez accepter la demande d'autorisation.",
+    "description": "Erreur permission d'hôte optionnelle refusée ou manquante"
   },
   "errorRateLimited": {
     "message": "Quota ou limite de requêtes dépassé (429). Veuillez patienter un instant.",
@@ -211,6 +305,10 @@
     "message": "Clé API invalide ou manquante. Veuillez vérifier vos paramètres.",
     "description": "Erreur 401/403"
   },
+  "excludedSitePlaceholder": {
+    "message": "ex. banque.com, interne.societe.fr",
+    "description": "Placeholder du champ d'ajout de site exclu"
+  },
   "extDescription": {
     "message": "Une expérience de dictée fluide inspirée d'outils comme Google Rambler ou Mistral Voxtral pour Firefox",
     "description": "Description de l'extension"
@@ -219,13 +317,21 @@
     "message": "Magic Voice Scriber",
     "description": "Nom de l'extension"
   },
+  "externalLinkNotice": {
+    "message": "(nouvel onglet)",
+    "description": "Avertissement pour les liens ouvrant un nouvel onglet"
+  },
   "geminiModelBatch": {
-    "message": "gemini-3.5-transcribe — Enregistrement complet (Push-to-Talk via REST)",
+    "message": "gemini-transcribe-1 — Enregistrement complet (Push-to-Talk via REST)",
     "description": "Option 1 du modèle Gemini"
   },
   "geminiModelLive": {
-    "message": "gemini-3.5-transcribe-live — Afficher les mots au fur et à mesure (WebSocket)",
+    "message": "gemini-transcribe-live-1 — Afficher les mots au fur et à mesure (WebSocket)",
     "description": "Option 2 du modèle Gemini"
+  },
+  "geminiVocabCounterLimit": {
+    "message": "Plafond atteint : seuls les 1 000 premiers termes uniques seront enregistrés et envoyés à Gemini.",
+    "description": "Avertissement lorsque le vocabulaire personnalisé dépasse 1 000 termes uniques"
   },
   "helpCaretGemEnabled": {
     "message": "Affiche la discrète bulle orange à droite du champ actif. Le texte est inséré à l'emplacement exact de votre curseur.",
@@ -234,6 +340,10 @@
   "helpGeminiApiKey": {
     "message": "Obtenez une clé gratuite sur aistudio.google.com",
     "description": "Aide pour obtenir la clé Gemini"
+  },
+  "helpGeminiCustomVocab": {
+    "message": "Ajoutez jusqu’à 1 000 noms propres, acronymes ou termes métier pour éliminer les fautes d’orthographe avec Gemini Transcribe 1.",
+    "description": "Aide du champ de vocabulaire personnalisé Gemini"
   },
   "helpGeminiGet": {
     "message": "Obtenez votre clé gratuite en 30 secondes sur ",
@@ -244,8 +354,8 @@
     "description": "Aide sur les modèles Gemini"
   },
   "helpLocalMode": {
-    "message": "Assurez-vous que votre serveur Whisper (ex: faster-whisper sur :8000) et votre LLM sont démarrés.",
-    "description": "Aide mode local"
+    "message": "Assurez-vous que votre serveur Whisper local (ex. faster-whisper sur :8000) est démarré.",
+    "description": "Aide mode local STT 1-passe"
   },
   "helpMistralKey": {
     "message": "Obtenez votre clé API personnelle sur console.mistral.ai.",
@@ -260,12 +370,12 @@
     "description": "Astuce pipeline en 2 étapes"
   },
   "helpProviderGemini": {
-    "message": "Utilise nativement les modèles Gemini 3.5 Transcribe en mode SMART (suppression des hésitations, auto-corrections et ponctuation en une seule passe).",
+    "message": "Utilise nativement les modèles Gemini Transcribe 1 en mode SMART (suppression des hésitations, auto-corrections et ponctuation en une seule passe).",
     "description": "Aide pour Gemini"
   },
   "helpProviderLocal": {
-    "message": "Traitement 100 % hors-ligne et souverain sur votre machine via un serveur Whisper local et Ollama ou LM Studio.",
-    "description": "Aide pour le mode Local"
+    "message": "Traitement 100 % hors-ligne et souverain sur votre machine via un serveur Whisper local (compatible OpenAI /v1/audio/transcriptions).",
+    "description": "Aide pour le mode Local STT 1-passe"
   },
   "helpProviderMistral": {
     "message": "Retranscription vocale en 1 passe native ultra-précise via Voxtral Small ou Mini Transcribe 3.",
@@ -294,6 +404,10 @@
   "labelGeminiApiKey": {
     "message": "Clé API Google AI Studio",
     "description": "Libellé de la clé Gemini"
+  },
+  "labelGeminiCustomVocab": {
+    "message": "Vocabulaire personnalisé (optionnel) :",
+    "description": "Libellé du champ de vocabulaire personnalisé Gemini"
   },
   "labelGeminiModel": {
     "message": "Modèle de transcription Gemini",
@@ -375,13 +489,49 @@
     "message": "Paramètres de Magic Voice Scriber…",
     "description": "Élément de menu contextuel pour ouvrir les options"
   },
+  "micOriginNotice": {
+    "message": "Important : dans Firefox, l'autorisation microphone est rattachée à l'origine de chaque site web visité (et non à l'extension seule). Si vous cochez « Se souvenir de cette décision », Firefox mémorisera votre accord uniquement pour ce site.",
+    "description": "Explication F-06 Option B sur l'origine de la permission microphone"
+  },
   "micPrefRequiredMessage": {
     "message": "Autorisation microphone Firefox : lorsque la bulle s'affiche, cochez « Se souvenir de cette décision » puis cliquez sur « Autoriser ».",
     "description": "Message d aide unique lorsque getUserMedia reste en attente dans Thunderbird (Bug 2080573)"
   },
+  "micStatusErrorDesc": {
+    "message": "Vérifiez l'autorisation dans la barre d'adresse de Firefox (icône cadenas ou micro).",
+    "description": "Description erreur test micro"
+  },
+  "micStatusErrorTitle": {
+    "message": "Impossible d'accéder au microphone.",
+    "description": "Titre erreur test micro"
+  },
   "micStatusIdle": {
     "message": "Cliquez sur « Tester le microphone » et parlez pour vérifier le signal.",
     "description": "Statut initial du test micro"
+  },
+  "micStatusListening": {
+    "message": "Parlez dans votre micro : les barres doivent réagir !",
+    "description": "Statut écoute test micro"
+  },
+  "micStatusLowDesc": {
+    "message": "Vérifiez que votre microphone n'est pas coupé ou en sourdine.",
+    "description": "Description alerte micro faible"
+  },
+  "micStatusLowTitle": {
+    "message": "Faible niveau audio capté.",
+    "description": "Titre alerte micro faible"
+  },
+  "micStatusOkDesc": {
+    "message": "Signal audio capté avec succès dans Firefox !",
+    "description": "Description succès test micro"
+  },
+  "micStatusOkTitle": {
+    "message": "Microphone parfaitement opérationnel",
+    "description": "Titre succès test micro"
+  },
+  "micStatusRequesting": {
+    "message": "Demande d'autorisation du microphone dans Firefox…",
+    "description": "Statut demande permission micro"
   },
   "mistralModelMini": {
     "message": "Voxtral Mini Transcribe 3 — Ultra-rapide & faible latence",
@@ -443,6 +593,34 @@
     "message": "Paramètres — Magic Voice Scriber",
     "description": "Titre de la page d'options"
   },
+  "osDetectedGeneric": {
+    "message": "Système détecté",
+    "description": "Nom OS générique"
+  },
+  "osDetectedLinux": {
+    "message": "Système Linux détecté",
+    "description": "Nom OS Linux"
+  },
+  "osDetectedLinuxDetail": {
+    "message": "Ubuntu, Debian ou dérivé Linux",
+    "description": "Détail OS Linux"
+  },
+  "osDetectedMac": {
+    "message": "Système macOS détecté",
+    "description": "Nom OS macOS"
+  },
+  "osDetectedMacDetail": {
+    "message": "Apple Silicon ou Intel",
+    "description": "Détail OS macOS"
+  },
+  "osDetectedWin": {
+    "message": "Système Windows détecté",
+    "description": "Nom OS Windows"
+  },
+  "osDetectedWinDetail": {
+    "message": "Microsoft Windows 10/11",
+    "description": "Détail OS Windows"
+  },
   "osDetecting": {
     "message": "Détection du système…",
     "description": "Libellé état détection OS"
@@ -451,9 +629,41 @@
     "message": "Une autorisation réseau est requise pour contacter ce domaine :",
     "description": "Texte de la bannière de permission"
   },
+  "pillCancel": {
+    "message": "Annuler la dictée (Échap)",
+    "description": "Libellé accessible du bouton annuler de la pilule"
+  },
+  "pillErrorTitle": {
+    "message": "Erreur de dictée",
+    "description": "Titre court de la bannière d'erreur de la pilule"
+  },
+  "pillPause": {
+    "message": "Mettre en pause (Espace)",
+    "description": "Libellé accessible du bouton pause de la pilule"
+  },
+  "pillResume": {
+    "message": "Reprendre l'écoute (Espace)",
+    "description": "Libellé accessible du bouton reprise de la pilule"
+  },
+  "pillRetry": {
+    "message": "Réessayer",
+    "description": "Bouton réessayer la transcription en cas d'erreur"
+  },
+  "pillRetryAria": {
+    "message": "Réessayer la transcription du dernier enregistrement",
+    "description": "Libellé accessible du bouton réessayer"
+  },
+  "pillStopAndInsert": {
+    "message": "Arrêter et insérer le texte (Entrée)",
+    "description": "Libellé accessible du bouton terminer de la pilule"
+  },
   "placeholderGeminiApiKey": {
     "message": "AIzaSy...",
     "description": "Placeholder de la clé Gemini"
+  },
+  "placeholderGeminiCustomVocab": {
+    "message": "Un terme par ligne ou séparés par des virgules (ex: Karukera, Qualiopi, Odoo, MTFK)",
+    "description": "Placeholder du champ de vocabulaire personnalisé Gemini"
   },
   "placeholderLocalApiKey": {
     "message": "Laisser vide si aucune clé n'est requise",
@@ -659,9 +869,23 @@
     "message": "(ou clic sur la Goutte Vocale orange sous votre curseur)",
     "description": "Description de la Goutte vocale"
   },
+  "shortcutDescMacAlt": {
+    "message": "(ou $ALT$ / sur macOS : ⌃⇧S ou ⌃⇧D)",
+    "description": "Description raccourci secondaire",
+    "placeholders": {
+      "alt": {
+        "content": "$1",
+        "example": "Alt + Shift + D"
+      }
+    }
+  },
   "shortcutDescWeb": {
-    "message": "(ou Alt + Shift + D / ⌃ ⇧ S sur macOS)",
+    "message": "(ou Alt + Shift + D / Mac : ⌃⇧S ou ⌃⇧D)",
     "description": "Description raccourci web dans wizard"
+  },
+  "shortcutGroupAria": {
+    "message": "Choix du raccourci clavier",
+    "description": "Libellé accessible du groupe de raccourcis"
   },
   "shortcutLabel": {
     "message": "Raccourci de dictée rapide :",
@@ -703,6 +927,10 @@
     "message": "Capacité optimale atteinte (5 min) — Finalisation…",
     "description": "Statut lorsque la limite de 5 minutes est atteinte"
   },
+  "statusNoSpeech": {
+    "message": "Aucune parole détectée. Veuillez réessayer.",
+    "description": "Notice non bloquante en cas de silence HTTP 200"
+  },
   "statusPaused": {
     "message": "En pause — Appuyez sur Espace pour reprendre",
     "description": "Statut en pause"
@@ -738,6 +966,10 @@
   "statusThinking": {
     "message": "Nettoyage et mise en forme en cours…",
     "description": "Statut pendant la réflexion IA"
+  },
+  "statusTranscribing": {
+    "message": "Transcription en cours…",
+    "description": "Statut pendant la transcription audio"
   },
   "step1Desc": {
     "message": "Vérifiez que Firefox a bien l'autorisation d'accéder à votre matériel microphone avant de commencer.",
@@ -798,5 +1030,17 @@
   "step5Title": {
     "message": "5. Tout est prêt ! 🎉",
     "description": "Titre étape 5"
+  },
+  "stepperAriaLabel": {
+    "message": "Progression de la configuration",
+    "description": "Libellé accessible de la barre d'étapes"
+  },
+  "statusEditingSelection": {
+    "message": "Retouche sélection…",
+    "description": "Statut court affiché dans la pilule lors d'une retouche vocale sur une sélection avec Google Gemini."
+  },
+  "errorSelectionTooLong": {
+    "message": "Sélection trop longue pour la retouche vocale.",
+    "description": "Erreur affichée lorsque le texte sélectionné dépasse le plafond UTF-8 de sourceText Gemini."
   }
 }

@@ -1,7 +1,35 @@
 {
+  "apiTestCheckKey": {
+    "message": "Please check your API key.",
+    "description": "Default API failure detail"
+  },
+  "apiTestChecking": {
+    "message": "Checking connection…",
+    "description": "API test checking status"
+  },
+  "apiTestFailedPrefix": {
+    "message": "Connection failed:",
+    "description": "API test failure prefix"
+  },
+  "apiTestNetworkError": {
+    "message": "Network error: unable to reach the service.",
+    "description": "API test network error"
+  },
+  "apiTestSuccess": {
+    "message": "Connection successful. Ready to use.",
+    "description": "API test success status"
+  },
   "badgeDefault": {
     "message": "Default",
     "description": "Default badge text"
+  },
+  "badgeLocal": {
+    "message": "Localhost (Whisper)",
+    "description": "Local provider badge"
+  },
+  "badgeMistral": {
+    "message": "Mistral AI (Voxtral 3)",
+    "description": "Mistral provider badge"
   },
   "badgePermissionWarnTitle": {
     "message": "Permission required — Click to authorize in 1 click",
@@ -79,9 +107,27 @@
     "message": "📖 Read the step-by-step tutorial (Profile backup & APT Pinning) →",
     "description": "Bouton tutoriel Ubuntu Snap deb"
   },
+  "btnRemoveDomain": {
+    "message": "Remove $DOMAIN$",
+    "description": "Accessible label for remove excluded domain button",
+    "placeholders": {
+      "domain": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "btnSaveError": {
+    "message": "Error saving settings",
+    "description": "Finish setup save error"
+  },
   "btnSaveOptions": {
     "message": "Save Settings",
     "description": "Button to save options"
+  },
+  "btnSaving": {
+    "message": "Saving…",
+    "description": "Finish setup saving button"
   },
   "btnSettingsTitle": {
     "message": "Open settings",
@@ -94,6 +140,10 @@
   "btnStopLabel": {
     "message": "Finish & Insert",
     "description": "Label for stop & insert button"
+  },
+  "btnStopTestMic": {
+    "message": "Stop test",
+    "description": "Stop mic test button"
   },
   "btnStopTitle": {
     "message": "Stop recording and insert clean text (Enter)",
@@ -111,6 +161,14 @@
     "message": "Show / Hide API key",
     "description": "Tooltip for eye icon button"
   },
+  "btnToggleVisibility": {
+    "message": "Show / hide API key",
+    "description": "Accessible label for API key visibility toggle"
+  },
+  "caretStartDictation": {
+    "message": "Start voice dictation (Alt+Shift+S)",
+    "description": "Accessible label for the Caret Gem button"
+  },
   "cmdCopied": {
     "message": "Command copied ✓",
     "description": "Notification copie commande bash"
@@ -124,7 +182,7 @@
     "description": "Short label for compose toolbar button"
   },
   "composeActionTitle": {
-    "message": "PC: Alt+Shift+S • Mac: ⌘⇧S or ⌥⇧S",
+    "message": "PC: Alt+Shift+S • Mac: ⌃⇧S or ⌃⇧D",
     "description": "Compose toolbar button tooltip"
   },
   "demoBadgeAutocorrect": {
@@ -139,6 +197,18 @@
     "message": "Punctuation applied ✓",
     "description": "Badge punctuation"
   },
+  "demoBtnProcessing": {
+    "message": "AI processing…",
+    "description": "Demo button while processing"
+  },
+  "demoErrMic": {
+    "message": "Unable to access the microphone. Check permissions in Step 1.",
+    "description": "Demo mic error"
+  },
+  "demoErrTooShort": {
+    "message": "Not enough audio captured. Please try again and speak clearly.",
+    "description": "Demo short audio error"
+  },
   "demoPromptLabel": {
     "message": "💬 Read this sentence out loud:",
     "description": "Demo prompt label"
@@ -150,6 +220,14 @@
   "demoResultTitle": {
     "message": "Cleaned result by Magic Voice Scriber:",
     "description": "Demo result title"
+  },
+  "demoStatusEmpty": {
+    "message": "The engine returned no text. Check your API key in Step 2.",
+    "description": "Demo empty text status"
+  },
+  "demoStatusErrorPrefix": {
+    "message": "Transcription failed:",
+    "description": "Demo transcription error prefix"
   },
   "demoStatusIdle": {
     "message": "Click 'Read sentence' and speak out loud.",
@@ -163,6 +241,10 @@
     "message": "Recording in progress… Read the sentence out loud.",
     "description": "Demo status recording"
   },
+  "demoStatusSuccess": {
+    "message": "Transcription and semantic cleanup succeeded.",
+    "description": "Demo success status"
+  },
   "domainAlreadyExcluded": {
     "message": "This domain is already in the exclusion list.",
     "description": "Erreur domaine déjà présent"
@@ -175,9 +257,17 @@
     "message": "Recording too short or silent. Please try again.",
     "description": "Error when audio recording does not contain usable data"
   },
+  "errorGeneric": {
+    "message": "Transcription error. Please try again.",
+    "description": "Generic transcription error"
+  },
   "errorInsertFailed": {
-    "message": "Could not insert text into the email editor.",
-    "description": "Error when DOM insertion fails"
+    "message": "Could not insert text into the active text field.",
+    "description": "Error when DOM insertion fails in web page"
+  },
+  "errorMicDenied": {
+    "message": "Microphone access denied. Please allow microphone access for this site in Firefox.",
+    "description": "Error when microphone permission is denied"
   },
   "errorMicPermission": {
     "message": "Microphone access denied. Please allow microphone permissions.",
@@ -190,6 +280,10 @@
   "errorNoAudio": {
     "message": "No audio detected. Please speak and try again.",
     "description": "Error when recorded audio is empty"
+  },
+  "errorPermissionRequired": {
+    "message": "Network permission is required to contact this engine. Please grant the permission request.",
+    "description": "Error when optional host permission is denied or missing"
   },
   "errorRateLimited": {
     "message": "API quota or rate limit exceeded (429). Please wait a moment.",
@@ -211,6 +305,10 @@
     "message": "Invalid or missing API key. Please check your settings.",
     "description": "Error on 401/403"
   },
+  "excludedSitePlaceholder": {
+    "message": "e.g. bank.com, intranet.company.com",
+    "description": "Placeholder for excluded site input"
+  },
   "extDescription": {
     "message": "A smooth voice dictation experience inspired by tools like Google Rambler or Mistral Voxtral for Firefox",
     "description": "Extension description"
@@ -219,13 +317,21 @@
     "message": "Magic Voice Scriber",
     "description": "Extension name"
   },
+  "externalLinkNotice": {
+    "message": "(opens in new tab)",
+    "description": "Notice for links opening a new tab"
+  },
   "geminiModelBatch": {
-    "message": "gemini-3.5-transcribe — Full recording (Push-to-Talk via REST)",
+    "message": "gemini-transcribe-1 — Full recording (Push-to-Talk via REST)",
     "description": "Option 1 in Gemini model dropdown"
   },
   "geminiModelLive": {
-    "message": "gemini-3.5-transcribe-live — Words displayed as you speak (WebSocket)",
+    "message": "gemini-transcribe-live-1 — Words displayed as you speak (WebSocket)",
     "description": "Option 2 in Gemini model dropdown"
+  },
+  "geminiVocabCounterLimit": {
+    "message": "Limit reached: only the first 1,000 unique terms will be saved and sent to Gemini.",
+    "description": "Warning when custom vocabulary exceeds 1,000 unique terms"
   },
   "helpCaretGemEnabled": {
     "message": "Displays the discreet orange gem on the right of the active field. Text is inserted at your exact cursor position.",
@@ -234,6 +340,10 @@
   "helpGeminiApiKey": {
     "message": "Get a free API key at aistudio.google.com",
     "description": "Helper text for Gemini key"
+  },
+  "helpGeminiCustomVocab": {
+    "message": "Add up to 1,000 proper nouns, acronyms, or domain terms to improve recognition accuracy with Gemini Transcribe 1.",
+    "description": "Help text for Gemini custom vocabulary"
   },
   "helpGeminiGet": {
     "message": "Get your free API key in 30 seconds on ",
@@ -244,8 +354,8 @@
     "description": "Helper text for Gemini models"
   },
   "helpLocalMode": {
-    "message": "Make sure your local Whisper server (e.g. faster-whisper on :8000) and LLM are running.",
-    "description": "Local mode help"
+    "message": "Make sure your local Whisper server (e.g. faster-whisper on :8000) is running.",
+    "description": "Local 1-pass STT mode help"
   },
   "helpMistralKey": {
     "message": "Get your personal API key at console.mistral.ai.",
@@ -260,12 +370,12 @@
     "description": "Tip for 2-step pipeline"
   },
   "helpProviderGemini": {
-    "message": "Uses Google's native Gemini 3.5 Transcribe models in SMART mode (single-pass disfluency removal, self-correction, and formatting).",
+    "message": "Uses Google's native Gemini Transcribe 1 models in SMART mode (single-pass disfluency removal, self-correction, and formatting).",
     "description": "Help text for Gemini provider"
   },
   "helpProviderLocal": {
-    "message": "100% offline and sovereign processing on your computer via a local Whisper server and Ollama or LM Studio.",
-    "description": "Help text for Local provider"
+    "message": "100% offline and sovereign processing on your computer via a local Whisper server (OpenAI-compatible /v1/audio/transcriptions).",
+    "description": "Help text for Local 1-pass STT provider"
   },
   "helpProviderMistral": {
     "message": "Ultra-accurate native 1-pass voice transcription powered by Voxtral Small or Mini Transcribe 3.",
@@ -294,6 +404,10 @@
   "labelGeminiApiKey": {
     "message": "Google AI Studio API Key",
     "description": "Label for Gemini API key"
+  },
+  "labelGeminiCustomVocab": {
+    "message": "Custom vocabulary (optional):",
+    "description": "Label for Gemini custom vocabulary textarea"
   },
   "labelGeminiModel": {
     "message": "Gemini Transcription Model",
@@ -375,13 +489,49 @@
     "message": "Magic Voice Scriber Settings…",
     "description": "Context menu item to open options"
   },
+  "micOriginNotice": {
+    "message": "Important: in Firefox, microphone permission is tied to each active website origin (not to the extension alone). When you check \"Remember this decision\", Firefox saves that permission for that website only.",
+    "description": "F-06 Option B notice on microphone permission origin"
+  },
   "micPrefRequiredMessage": {
     "message": "Firefox microphone permission: when the prompt appears, check \"Remember this decision\" then click \"Allow\".",
     "description": "One-time helper message when Thunderbird getUserMedia hangs (Bug 2080573)"
   },
+  "micStatusErrorDesc": {
+    "message": "Check permissions in the Firefox address bar (lock or microphone icon).",
+    "description": "Mic test error description"
+  },
+  "micStatusErrorTitle": {
+    "message": "Unable to access the microphone.",
+    "description": "Mic test error title"
+  },
   "micStatusIdle": {
     "message": "Click \"Test Microphone\" and speak to check the audio signal.",
     "description": "Initial mic status"
+  },
+  "micStatusListening": {
+    "message": "Speak into your microphone: the bars should react!",
+    "description": "Status listening mic test"
+  },
+  "micStatusLowDesc": {
+    "message": "Make sure your microphone is not muted.",
+    "description": "Low audio warning description"
+  },
+  "micStatusLowTitle": {
+    "message": "Low audio level detected.",
+    "description": "Low audio warning title"
+  },
+  "micStatusOkDesc": {
+    "message": "Audio signal captured successfully in Firefox!",
+    "description": "Mic test success description"
+  },
+  "micStatusOkTitle": {
+    "message": "Microphone working properly",
+    "description": "Mic test success title"
+  },
+  "micStatusRequesting": {
+    "message": "Requesting microphone permission in Firefox…",
+    "description": "Status requesting mic permission"
   },
   "mistralModelMini": {
     "message": "Voxtral Mini Transcribe 3 — Ultra-fast & low latency",
@@ -443,6 +593,34 @@
     "message": "Settings — Magic Voice Scriber",
     "description": "Options page title"
   },
+  "osDetectedGeneric": {
+    "message": "System detected",
+    "description": "OS generic name"
+  },
+  "osDetectedLinux": {
+    "message": "Linux system detected",
+    "description": "OS Linux name"
+  },
+  "osDetectedLinuxDetail": {
+    "message": "Ubuntu, Debian or Linux derivative",
+    "description": "OS Linux detail"
+  },
+  "osDetectedMac": {
+    "message": "macOS system detected",
+    "description": "OS macOS name"
+  },
+  "osDetectedMacDetail": {
+    "message": "Apple Silicon or Intel",
+    "description": "OS macOS detail"
+  },
+  "osDetectedWin": {
+    "message": "Windows system detected",
+    "description": "OS Windows name"
+  },
+  "osDetectedWinDetail": {
+    "message": "Microsoft Windows 10/11",
+    "description": "OS Windows detail"
+  },
   "osDetecting": {
     "message": "Detecting operating system…",
     "description": "OS detecting state"
@@ -451,9 +629,41 @@
     "message": "Network permission is required to contact this domain:",
     "description": "Warning banner text when origin permission is missing"
   },
+  "pillCancel": {
+    "message": "Cancel dictation (Escape)",
+    "description": "Accessible label for pill cancel button"
+  },
+  "pillErrorTitle": {
+    "message": "Dictation error",
+    "description": "Short title for pill error banner"
+  },
+  "pillPause": {
+    "message": "Pause listening (Space)",
+    "description": "Accessible label for pill pause button"
+  },
+  "pillResume": {
+    "message": "Resume listening (Space)",
+    "description": "Accessible label for pill resume button"
+  },
+  "pillRetry": {
+    "message": "Retry",
+    "description": "Button to retry failed transcription"
+  },
+  "pillRetryAria": {
+    "message": "Retry transcription of the last recording",
+    "description": "Accessible label for retry button"
+  },
+  "pillStopAndInsert": {
+    "message": "Stop and insert text (Enter)",
+    "description": "Accessible label for pill stop button"
+  },
   "placeholderGeminiApiKey": {
     "message": "AIzaSy...",
     "description": "Placeholder for Gemini API key"
+  },
+  "placeholderGeminiCustomVocab": {
+    "message": "One term per line or comma-separated (e.g., Kubernetes, BigQuery, Acme Corp)",
+    "description": "Placeholder for Gemini custom vocabulary textarea"
   },
   "placeholderLocalApiKey": {
     "message": "Leave empty if no key is required",
@@ -659,9 +869,23 @@
     "message": "(or click the orange Smart Voice Gem below your cursor)",
     "description": "Smart Voice Gem description"
   },
+  "shortcutDescMacAlt": {
+    "message": "(or $ALT$ / on macOS: ⌃⇧S or ⌃⇧D)",
+    "description": "Secondary shortcut description",
+    "placeholders": {
+      "alt": {
+        "content": "$1",
+        "example": "Alt + Shift + D"
+      }
+    }
+  },
   "shortcutDescWeb": {
-    "message": "(or Alt + Shift + D / ⌃ ⇧ S on macOS)",
+    "message": "(or Alt + Shift + D / Mac: ⌃⇧S or ⌃⇧D)",
     "description": "Description raccourci web dans wizard"
+  },
+  "shortcutGroupAria": {
+    "message": "Keyboard shortcut selection",
+    "description": "Accessible label for shortcut group"
   },
   "shortcutLabel": {
     "message": "Quick Dictation Shortcut:",
@@ -703,6 +927,10 @@
     "message": "Optimal capacity reached (5 min) — Finalizing…",
     "description": "Status when 5-minute optimal limit is reached"
   },
+  "statusNoSpeech": {
+    "message": "No speech detected. Please try again.",
+    "description": "Non-blocking notice on HTTP 200 silence"
+  },
   "statusPaused": {
     "message": "Paused — Press Space to resume",
     "description": "Paused recording status"
@@ -738,6 +966,10 @@
   "statusThinking": {
     "message": "Polishing and structuring your text…",
     "description": "AI inference thinking state"
+  },
+  "statusTranscribing": {
+    "message": "Transcribing…",
+    "description": "Status while transcribing audio"
   },
   "step1Desc": {
     "message": "Check that Firefox has permission to access your microphone hardware before starting.",
@@ -798,5 +1030,17 @@
   "step5Title": {
     "message": "5. All ready! 🎉",
     "description": "Step 5 title"
+  },
+  "stepperAriaLabel": {
+    "message": "Setup progress",
+    "description": "Accessible label for setup stepper"
+  },
+  "statusEditingSelection": {
+    "message": "Editing selection…",
+    "description": "Short status displayed in the pill when voice editing a selected text with Google Gemini."
+  },
+  "errorSelectionTooLong": {
+    "message": "Selection too long for voice editing.",
+    "description": "Error displayed when the selected text exceeds the UTF-8 byte limit for Gemini sourceText."
   }
 }

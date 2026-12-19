@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,19 +7,19 @@
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <div class="mvs-popup-container">
+  <main class="mvs-popup-container">
     <!-- ── EN-TÊTE DU MINI-POPUP ── -->
     <header class="mvs-popup-header">
       <div class="mvs-brand-row">
         <img src="../icon.png" alt="Magic Voice Scriber" class="mvs-popup-logo" width="28" height="28">
         <div class="mvs-brand-meta">
           <h1 class="mvs-popup-title" data-i18n="extName">Magic Voice Scriber</h1>
-          <span class="mvs-popup-version">v1.0.0</span>
+          <span class="mvs-popup-version" aria-label="Version"></span>
         </div>
       </div>
-      <button type="button" id="btn-quick-dictate" class="mvs-btn-quick-dictate" title="Démarrer la dictée dans l'onglet actif" data-i18n-title="popupStartDictation">
+      <button type="button" id="btn-quick-dictate" class="mvs-btn-quick-dictate" data-i18n-title="popupStartDictation">
         <span class="mvs-quick-dictate-icon" aria-hidden="true">🎙️</span>
-        <span data-i18n="popupStartDictation">Dicter</span>
+        <span data-i18n="popupStartDictation">Dictate</span>
       </button>
     </header>
 
@@ -27,13 +27,13 @@
     <section class="mvs-popup-card">
       <div class="mvs-card-row">
         <div class="mvs-card-info">
-          <span class="mvs-card-label" data-i18n="popupToggleSiteLabel">Activer sur ce site</span>
-          <span id="popup-domain-name" class="mvs-card-subtext">domaine.com</span>
+          <label for="switch-site-enabled" class="mvs-card-label" data-i18n="popupToggleSiteLabel">Enable on this site</label>
+          <span id="popup-domain-name" class="mvs-card-subtext"></span>
         </div>
-        <label class="mvs-switch" aria-label="Activer ou désactiver Magic Voice Scriber sur ce site">
-          <input type="checkbox" id="switch-site-enabled" role="switch" checked>
-          <span class="mvs-slider"></span>
-        </label>
+        <span class="mvs-switch">
+          <input type="checkbox" id="switch-site-enabled" role="switch" aria-describedby="popup-domain-name" checked>
+          <span class="mvs-slider" aria-hidden="true"></span>
+        </span>
       </div>
     </section>
 
@@ -41,22 +41,22 @@
     <section class="mvs-popup-card">
       <div class="mvs-card-row">
         <div class="mvs-card-info">
-          <span class="mvs-card-label" data-i18n="popupCaretGemLabel">Goutte Vocale au curseur</span>
-          <span class="mvs-card-subtext" data-i18n="popupCaretGemDesc">Afficher la bulle orange près du curseur au repos</span>
+          <label for="switch-caret-gem" class="mvs-card-label" data-i18n="popupCaretGemLabel">Voice Gem in field</label>
+          <span id="popup-caret-gem-desc" class="mvs-card-subtext" data-i18n="popupCaretGemDesc"></span>
         </div>
-        <label class="mvs-switch" aria-label="Afficher la Goutte Vocale au repos sous le curseur">
-          <input type="checkbox" id="switch-caret-gem" role="switch">
-          <span class="mvs-slider"></span>
-        </label>
+        <span class="mvs-switch">
+          <input type="checkbox" id="switch-caret-gem" role="switch" aria-describedby="popup-caret-gem-desc">
+          <span class="mvs-slider" aria-hidden="true"></span>
+        </span>
       </div>
     </section>
 
     <!-- ── CARTE 3 : SÉLECTEUR DE RACCOURCI CLAVIER ── -->
     <section class="mvs-popup-card">
       <div class="mvs-card-info mb-sm">
-        <span class="mvs-card-label" data-i18n="popupShortcutLabel">Raccourci de déclenchement</span>
+        <span class="mvs-card-label" data-i18n="popupShortcutLabel">Trigger shortcut</span>
       </div>
-      <div class="mvs-segmented-control" role="group" aria-label="Choix du raccourci clavier">
+      <div class="mvs-segmented-control" role="group" data-i18n-aria-label="shortcutGroupAria">
         <button type="button" class="mvs-segment-btn active" id="btn-shortcut-s" data-shortcut="KeyS" aria-pressed="true">
           <kbd id="label-shortcut-s">Alt + Shift + S</kbd>
         </button>
@@ -70,7 +70,7 @@
     <footer class="mvs-popup-footer">
       <button type="button" id="btn-open-setup" class="mvs-footer-link-btn">
         <span aria-hidden="true">🚀</span>
-        <span data-i18n="popupOpenSetup">Assistant</span>
+        <span data-i18n="popupOpenSetup">Setup Wizard</span>
       </button>
       <span class="mvs-footer-separator" aria-hidden="true">•</span>
       <button type="button" id="btn-open-options" class="mvs-footer-link-btn">
@@ -78,7 +78,7 @@
         <span data-i18n="popupOpenOptions">Options</span>
       </button>
     </footer>
-  </div>
+  </main>
 
   <script src="popup.js"></script>
 </body>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title data-i18n="optionsPageTitle">Magic Voice Scriber — Paramètres</title>
+  <title data-i18n="optionsPageTitle">Magic Voice Scriber — Settings</title>
   <link rel="icon" type="image/png" href="../icons/icon-32.png">
   <link rel="stylesheet" href="options.css">
 </head>
@@ -14,14 +14,14 @@
       <img src="../icon.png" alt="" class="mvs-logo" width="44" height="44">
       <div class="mvs-header-titles">
         <h1 data-i18n="extName">Magic Voice Scriber</h1>
-        <p class="mvs-subtitle" data-i18n="optionsHeaderSubtitle">Paramètres et configuration de la dictée vocale sémantique.</p>
+        <p class="mvs-subtitle" data-i18n="optionsHeaderSubtitle">A smooth voice dictation experience inspired by tools like Google Rambler or Mistral Voxtral for Firefox</p>
       </div>
     </header>
 
     <!-- ── ACCÈS DIRECT À L'ASSISTANT DE CONFIGURATION & DIAGNOSTIC ── -->
     <div class="mvs-wizard-launcher-banner">
       <button type="button" id="btn-open-setup" class="mvs-btn mvs-btn-wizard">
-        <span data-i18n="btnLaunchSetup">🚀 Relancer l'assistant de configuration &amp; diagnostic</span>
+        <span data-i18n="btnLaunchSetup">Launch setup &amp; diagnostic wizard</span>
       </button>
     </div>
 
@@ -29,11 +29,11 @@
       <!-- ── BANNIÈRE D'AUTORISATION RÉSEAU 1-CLIC (SI REQUISE) ── -->
       <div id="permission-warning-banner" class="mvs-permission-banner mvs-hidden" role="alert">
         <div class="permission-banner-content">
-          <span data-i18n="permissionBannerText">Une autorisation réseau est requise pour contacter ce domaine :</span>
+          <span data-i18n="permissionBannerText">Network permission is required to contact this domain:</span>
           <code id="permission-domain-code"></code>
         </div>
         <button type="button" id="btn-grant-permission" class="mvs-btn mvs-btn-secondary">
-          <span data-i18n="btnGrantPermission">Autoriser en 1 clic</span>
+          <span data-i18n="btnGrantPermission">Authorize in 1 click</span>
         </button>
       </div>
 
@@ -42,71 +42,92 @@
       <!-- ══════════════════════════════════════════════════════════════════ -->
       <section class="mvs-card">
         <div class="mvs-card-header">
-          <h2 data-i18n="sectionProviderTitle">1. Moteur d'Intelligence Vocale</h2>
-          <span id="provider-badge" class="mvs-badge" data-i18n="badgeDefault">Google Gemini (Par défaut)</span>
+          <h2 data-i18n="sectionProviderTitle">1. Voice AI Engine</h2>
+          <span id="provider-badge" class="mvs-badge" data-i18n="badgeDefault">Default</span>
         </div>
 
         <div class="mvs-field">
-          <label for="select-provider" data-i18n="labelSelectProvider">Moteur actif :</label>
-          <select id="select-provider" class="mvs-select">
-            <option value="gemini" data-i18n="providerOptionGemini" selected>Google Gemini (Recommandé — Gemini 3.5 Transcribe Live &amp; SMART)</option>
-            <option value="mistral" data-i18n="providerOptionMistral">Mistral AI (Haute fidélité — Voxtral Mini Realtime &amp; Mini)</option>
-            <option value="local" data-i18n="providerOptionLocal">Modèle 100 % Local (Whisper local sur localhost:8000)</option>
+          <label for="select-provider" data-i18n="labelSelectProvider">Active Provider</label>
+          <select id="select-provider" class="mvs-select" aria-describedby="help-provider">
+            <option value="gemini" data-i18n="providerOptionGemini" selected>Google Gemini (Recommended — 1-pass SMART Mode)</option>
+            <option value="mistral" data-i18n="providerOptionMistral">Mistral AI (Voxtral Small &amp; Mini Transcribe 3)</option>
+            <option value="local" data-i18n="providerOptionLocal">100% Local Model (Local Whisper on localhost:8000)</option>
           </select>
-          <p id="help-provider" class="mvs-help" data-i18n="helpProviderGemini">Moteur champion : streaming ultra-rapide et filtrage sémantique des hésitations en 1 seule passe.</p>
+          <p id="help-provider" class="mvs-help" data-i18n="helpProviderGemini"></p>
         </div>
 
         <!-- ── SOUS-SECTION 1A : GOOGLE GEMINI (DÉFAUT) ── -->
         <div id="section-gemini" class="mvs-provider-panel">
-          <h3 class="mvs-panel-title" data-i18n="sectionGeminiTitle">Configuration Google Gemini</h3>
+          <h3 class="mvs-panel-title" data-i18n="sectionGeminiTitle">Google Gemini Configuration</h3>
 
           <div class="mvs-field">
-            <label for="gemini-api-key" data-i18n="labelGeminiApiKey">Clé API Google Gemini (AI Studio) :</label>
+            <label for="gemini-api-key" data-i18n="labelGeminiApiKey">Google AI Studio API Key</label>
             <div class="mvs-input-group">
-              <input type="password" id="gemini-api-key" class="mvs-input" autocomplete="off" data-i18n-placeholder="placeholderGeminiApiKey" placeholder="Collez votre clé API (ex: AIzaSy...)">
-              <button type="button" id="btn-toggle-gemini-key" class="mvs-btn-icon" data-i18n-title="btnToggleKeyTitle" data-i18n-aria-label="btnToggleKeyTitle" title="Afficher / Masquer la clé API" aria-label="Afficher / Masquer la clé API">👁</button>
+              <input type="password" id="gemini-api-key" class="mvs-input" autocomplete="off" aria-describedby="help-gemini-key" data-i18n-placeholder="placeholderGeminiApiKey">
+              <button type="button" id="btn-toggle-gemini-key" class="mvs-btn-icon" aria-pressed="false" data-i18n-title="btnToggleVisibility" data-i18n-aria-label="btnToggleVisibility">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
             </div>
-            <p class="mvs-help" data-i18n="helpGeminiApiKey">Obtenez votre clé gratuite en 30 secondes sur https://aistudio.google.com/app/apikey</p>
+            <p id="help-gemini-key" class="mvs-help" data-i18n="helpGeminiApiKey"></p>
+          </div>
+
+          <div class="mvs-field">
+            <div class="mvs-field-header">
+              <label for="gemini-custom-vocabulary" data-i18n="labelGeminiCustomVocab">Custom vocabulary (optional):</label>
+              <span id="gemini-vocab-counter" class="mvs-vocab-counter" aria-live="polite">0 / 1000</span>
+            </div>
+            <textarea id="gemini-custom-vocabulary" class="mvs-textarea" rows="4" spellcheck="false" aria-describedby="help-gemini-vocab gemini-vocab-warning" data-i18n-placeholder="placeholderGeminiCustomVocab"></textarea>
+            <p id="gemini-vocab-warning" class="mvs-help mvs-vocab-warning mvs-hidden" role="status" data-i18n="geminiVocabCounterLimit"></p>
+            <p id="help-gemini-vocab" class="mvs-help" data-i18n="helpGeminiCustomVocab"></p>
           </div>
         </div>
 
         <!-- ── SOUS-SECTION 1B : MISTRAL AI ── -->
         <div id="section-mistral" class="mvs-provider-panel mvs-hidden">
-          <h3 class="mvs-panel-title" data-i18n="sectionMistralTitle">Configuration Mistral AI</h3>
+          <h3 class="mvs-panel-title" data-i18n="sectionMistralTitle">Mistral AI Configuration</h3>
 
           <div class="mvs-field">
-            <label for="mistral-api-key" data-i18n="labelMistralApiKey">Clé API Mistral AI :</label>
+            <label for="mistral-api-key" data-i18n="labelMistralApiKey">Mistral API Key:</label>
             <div class="mvs-input-group">
-              <input type="password" id="mistral-api-key" class="mvs-input" autocomplete="off" data-i18n-placeholder="placeholderMistralApiKey" placeholder="Collez votre clé API Mistral...">
-              <button type="button" id="btn-toggle-mistral-key" class="mvs-btn-icon" data-i18n-title="btnToggleKeyTitle" data-i18n-aria-label="btnToggleKeyTitle" title="Afficher / Masquer la clé API" aria-label="Afficher / Masquer la clé API">👁</button>
+              <input type="password" id="mistral-api-key" class="mvs-input" autocomplete="off" aria-describedby="help-mistral-key" data-i18n-placeholder="placeholderMistralApiKey">
+              <button type="button" id="btn-toggle-mistral-key" class="mvs-btn-icon" aria-pressed="false" data-i18n-title="btnToggleVisibility" data-i18n-aria-label="btnToggleVisibility">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
             </div>
-            <p class="mvs-help" data-i18n="helpMistralKey">Obtenez votre clé sur console.mistral.ai</p>
+            <p id="help-mistral-key" class="mvs-help" data-i18n="helpMistralKey"></p>
           </div>
 
           <div class="mvs-field">
-            <label for="mistral-model" data-i18n="labelMistralModel">Modèle Mistral (Voxtral 3) :</label>
-            <select id="mistral-model" class="mvs-select">
-              <option value="voxtral-small-transcribe-latest" data-i18n="mistralModelSmall" selected>Voxtral Small Transcribe 3 — Haute précision SOTA (Recommandé)</option>
-              <option value="voxtral-mini-transcribe-latest" data-i18n="mistralModelMini">Voxtral Mini Transcribe 3 — Ultra-rapide &amp; faible latence</option>
+            <label for="mistral-model" data-i18n="labelMistralModel">Mistral Model (Voxtral 3):</label>
+            <select id="mistral-model" class="mvs-select" aria-describedby="help-mistral-model">
+              <option value="voxtral-small-transcribe-3-0" data-i18n="mistralModelSmall" selected>Voxtral Small Transcribe 3</option>
+              <option value="voxtral-mini-transcribe-3-0" data-i18n="mistralModelMini">Voxtral Mini Transcribe 3</option>
             </select>
-            <p class="mvs-help" data-i18n="helpMistralModel">Voxtral Small 3 offre la meilleure précision multilingue (recommandé). Voxtral Mini 3 privilégie la vitesse pure.</p>
+            <p id="help-mistral-model" class="mvs-help" data-i18n="helpMistralModel"></p>
           </div>
         </div>
 
-        <!-- ── SOUS-SECTION 1C : MODÈLE 100 % LOCAL (WHISPER) ── -->
+        <!-- ── SOUS-SECTION 1C : MODÈLE 100 % LOCAL (WHISPER STT 1-PASSE) ── -->
         <div id="section-local" class="mvs-provider-panel mvs-hidden">
-          <h3 class="mvs-panel-title" data-i18n="sectionLocalTitle">Configuration Modèle 100 % Local &amp; Souverain</h3>
+          <h3 class="mvs-panel-title" data-i18n="sectionLocalTitle">100% Local Model Configuration</h3>
 
           <div class="mvs-grid-2">
             <div class="mvs-field">
-              <label for="local-stt-url" data-i18n="labelLocalSttUrl">URL du serveur STT local (Whisper)</label>
-              <input type="url" id="local-stt-url" class="mvs-input" value="http://localhost:8000">
+              <label for="local-stt-url" data-i18n="labelLocalSttUrl">Local STT Server URL</label>
+              <input type="url" id="local-stt-url" class="mvs-input" value="http://localhost:8000" aria-describedby="help-local-stt">
             </div>
             <div class="mvs-field">
-              <label for="local-stt-model" data-i18n="labelLocalSttModel">Nom du modèle STT local</label>
+              <label for="local-stt-model" data-i18n="labelLocalSttModel">Local STT Model Name</label>
               <input type="text" id="local-stt-model" class="mvs-input" value="whisper-1">
             </div>
           </div>
+          <p id="help-local-stt" class="mvs-help" data-i18n="helpLocalMode"></p>
         </div>
       </section>
 
@@ -115,32 +136,32 @@
       <!-- ══════════════════════════════════════════════════════════════════ -->
       <section class="mvs-card">
         <div class="mvs-card-header">
-          <h2 data-i18n="sectionWebErgonomicsTitle">2. Ergonomie Web &amp; Sites Exclus</h2>
+          <h2 data-i18n="sectionWebErgonomicsTitle">2. Web Ergonomics &amp; Excluded Sites</h2>
         </div>
 
         <div class="mvs-field mvs-switch-field">
           <div class="mvs-field-info">
-            <label for="caret-gem-enabled" data-i18n="labelCaretGemEnabled">Afficher la Goutte Vocale au repos sous le curseur</label>
-            <p class="mvs-help" data-i18n="helpCaretGemEnabled">Par défaut, l'extension est furtive et n'apparaît que lors du raccourci clavier.</p>
+            <label for="caret-gem-enabled" data-i18n="labelCaretGemEnabled">Show Voice Caret Gem in active field when idle</label>
+            <p id="help-caret-gem" class="mvs-help" data-i18n="helpCaretGemEnabled"></p>
           </div>
-          <label class="mvs-switch" aria-label="Afficher la Goutte Vocale au repos sous le curseur">
-            <input type="checkbox" id="caret-gem-enabled" role="switch">
-            <span class="mvs-slider"></span>
-          </label>
+          <span class="mvs-switch">
+            <input type="checkbox" id="caret-gem-enabled" role="switch" aria-describedby="help-caret-gem">
+            <span class="mvs-slider" aria-hidden="true"></span>
+          </span>
         </div>
 
         <hr class="mvs-divider">
 
         <div class="mvs-field">
-          <label for="input-new-domain" data-i18n="labelExcludedSites">Sites web exclus (la dictée y sera désactivée) :</label>
+          <label for="input-new-domain" data-i18n="labelExcludedSites">Excluded websites:</label>
           <div class="mvs-input-group">
-            <input type="text" id="input-new-domain" class="mvs-input" placeholder="ex: banque.com, interne.societe.fr" autocomplete="off">
+            <input type="text" id="input-new-domain" class="mvs-input" autocomplete="off" aria-describedby="sites-exclus-empty" data-i18n-placeholder="excludedSitePlaceholder">
             <button type="button" id="btn-add-domain" class="mvs-btn mvs-btn-secondary">
-              <span data-i18n="btnAddDomain">Ajouter</span>
+              <span data-i18n="btnAddDomain">Add</span>
             </button>
           </div>
           <div id="sites-exclus-container" class="mvs-tags-container"></div>
-          <p id="sites-exclus-empty" class="mvs-help" data-i18n="sitesExclusEmpty">Aucun site exclu. La dictée est active sur l'ensemble du Web.</p>
+          <p id="sites-exclus-empty" class="mvs-help" data-i18n="sitesExclusEmpty"></p>
         </div>
       </section>
 
@@ -152,10 +173,10 @@
 
       <footer class="mvs-actions-bar">
         <button type="button" id="btn-test" class="mvs-btn mvs-btn-secondary">
-          <span data-i18n="btnTestConnection">Tester la connexion</span>
+          <span data-i18n="btnTestConnection">Test Connection</span>
         </button>
         <button type="submit" id="btn-save" class="mvs-btn mvs-btn-primary">
-          <span data-i18n="btnSaveOptions">Enregistrer les paramètres</span>
+          <span data-i18n="btnSaveOptions">Save Settings</span>
         </button>
       </footer>
     </form>

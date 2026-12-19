@@ -3,10 +3,10 @@
  * ═══════════════════════════════════════════════════════════════════════════════════
  *
  * Responsabilités :
- *   1. Guider l'utilisateur pas-à-pas à travers un stepper interactif (5 étapes)
- *   2. Diagnostiquer l'accès microphone avec visualiseur 5 barres et autorisation native Firefox
- *   3. Valider en 1 clic la connexion aux APIs d'IA (Gemini, Mistral, Groq, OpenAI, Local)
- *   4. Offrir un bac à sable interactif en direct (phrase test, dictée, badges de nettoyage)
+ *   1. Guider l'utilisateur pas-à-pas à travers un stepper interactif accessible (5 étapes)
+ *   2. Diagnostiquer l'accès microphone avec visualiseur 5 barres et transparence origine (F-06 Option B)
+ *   3. Demander les permissions d'hôtes optionnelles (Localhost) et tester les APIs (Gemini, Mistral, Local)
+ *   4. Offrir un bac à sable interactif sécurisé (fallback mimeType, garde d'étape, timeout stop)
  *   5. Enregistrer les préférences globales dans browser.storage.local
  *
  * Auteur : MTF Karukera
@@ -20,16 +20,19 @@ const api = globalThis.browser || globalThis.messenger;
 /**
  * Récupère une chaîne traduite depuis les dictionnaires i18n.
  * @param {string} cle - Clé de traduction
+ * @param {string|string[]} [substitutions] - Valeurs de remplacement des placeholders
  * @returns {string}
  */
-function t(cle) {
+function t(cle, substitutions) {
   try {
     if (api && api.i18n && typeof api.i18n.getMessage === "function") {
-      const msg = api.i18n.getMessage(cle);
+      const msg = substitutions !== undefined
+        ? api.i18n.getMessage(cle, substitutions)
+        : api.i18n.getMessage(cle);
       if (msg) return msg;
     }
   } catch {
-    /* Fallback silencieux */
+    /* Repli silencieux */
   }
   return "";
 }
@@ -44,7 +47,9 @@ function appliquerI18n() {
       if (uiLang) {
         document.documentElement.lang = uiLang.substring(0, 2);
       }
-    } catch {}
+    } catch {
+      /* Ignorer */
+    }
   }
 
   document.querySelectorAll("[data-i18n]").forEach((el) => {
@@ -63,6 +68,12 @@ function appliquerI18n() {
     const cle = el.getAttribute("data-i18n-title");
     const msg = t(cle);
     if (msg) el.setAttribute("title", msg);
+  });
+
+  document.querySelectorAll("[data-i18n-aria-label]").forEach((el) => {
+    const cle = el.getAttribute("data-i18n-aria-label");
+    const msg = t(cle);
+    if (msg) el.setAttribute("aria-label", msg);
   });
 }
 
@@ -89,11 +100,115 @@ function blobVersBase64(blob) {
   });
 }
 
-document.addEventListener("DOMContentLoaded", async () => {
-  if (api && api.i18n && typeof api.i18n.getUILanguage === "function") {
-    const lang = api.i18n.getUILanguage().slice(0, 2);
-    document.documentElement.lang = lang;
+/**
+ * Exécute une promesse avec un délai maximum borné (nettoyage systématique du timer).
+ * @template T
+ * @param {Promise<T>} promesse
+ * @param {number} delaiMs
+ * @returns {Promise<T>}
+ */
+function avecTimeout(promesse, delaiMs) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(new Error("TIMEOUT"));
+    }, delaiMs);
+    Promise.resolve(promesse).then(
+      (valeur) => {
+        clearTimeout(timer);
+        resolve(valeur);
+      },
+      (erreur) => {
+        clearTimeout(timer);
+        reject(erreur);
+      }
+    );
+  });
+}
+
+/**
+ * Définit le niveau d'annonce ARIA d'un élément de statut (assertive/alert en erreur).
+ * @param {HTMLElement|null} element
+ * @param {boolean} estErreur
+ */
+function appliquerRoleStatut(element, estErreur) {
+  if (!element) return;
+  if (estErreur) {
+    element.setAttribute("role", "alert");
+    element.setAttribute("aria-live", "assertive");
+  } else {
+    element.setAttribute("role", "status");
+    element.setAttribute("aria-live", "polite");
   }
+}
+
+/**
+ * Choisit le meilleur type MIME supporté par MediaRecorder (inclut OGG Opus pour Firefox).
+ * @returns {string}
+ */
+function choisirMimeTypeMediaRecorder() {
+  if (typeof MediaRecorder === "undefined" || typeof MediaRecorder.isTypeSupported !== "function") {
+    return "";
+  }
+  const candidats = [
+    "audio/webm;codecs=opus",
+    "audio/webm",
+    "audio/ogg;codecs=opus",
+    "audio/ogg"
+  ];
+  for (const mime of candidats) {
+    try {
+      if (MediaRecorder.isTypeSupported(mime)) return mime;
+    } catch {
+      /* Ignorer */
+    }
+  }
+  return "";
+}
+
+/**
+ * Calcule les patterns d'origines requis pour un fournisseur donné.
+ * @param {object} config
+ * @returns {string[]}
+ */
+function obtenirOriginesRequises(config) {
+  if (!globalThis.MVSProviders) return [];
+  if (typeof globalThis.MVSProviders.obtenirPatternsOrigines === "function") {
+    const liste = globalThis.MVSProviders.obtenirPatternsOrigines(config.provider, config);
+    if (Array.isArray(liste) && liste.length > 0) return liste;
+  }
+  if (typeof globalThis.MVSProviders.obtenirPatternOrigine === "function") {
+    const unique = globalThis.MVSProviders.obtenirPatternOrigine(config.provider, config);
+    if (unique) return [unique];
+  }
+  return [];
+}
+
+/**
+ * Vérifie et demande si nécessaire les permissions réseau d'hôtes (notamment Localhost).
+ * @param {object} config
+ * @returns {Promise<boolean>}
+ */
+async function assurerPermissionsOrigines(config) {
+  const origines = obtenirOriginesRequises(config);
+  if (origines.length === 0) return true;
+  if (!api || !api.permissions) return true;
+
+  try {
+    if (typeof api.permissions.contains === "function") {
+      const dejaAccorde = await api.permissions.contains({ origins: origines });
+      if (dejaAccorde) return true;
+    }
+    if (typeof api.permissions.request === "function") {
+      const accorde = await api.permissions.request({ origins: origines });
+      return Boolean(accorde);
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
   appliquerI18n();
 
   // ═════════════════════════════════════════════════════════════════════════
@@ -152,7 +267,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
     });
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const reduceMotion = typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
 
     // Restauration du focus accessible sur le titre de l'étape active
     const panneauActif = panels[numero];
@@ -195,7 +312,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   // ═════════════════════════════════════════════════════════════════════════
-  // 2. ÉTAPE 1 : DÉTECTION OS & TEST MICROPHONE EN DIRECT
+  // 2. ÉTAPE 1 : DÉTECTION OS, RACCOURCIS & TEST MICROPHONE EN DIRECT
   // ═════════════════════════════════════════════════════════════════════════
 
   let platformOS = "unknown";
@@ -203,6 +320,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const osNameLabel = document.getElementById("os-name-label");
   const osDetailText = document.getElementById("os-detail-text");
   const setupShortcutBadge = document.getElementById("setup-shortcut-badge");
+  const setupShortcutAlt = document.getElementById("setup-shortcut-alt");
 
   try {
     if (api && api.runtime && typeof api.runtime.getPlatformInfo === "function") {
@@ -217,20 +335,39 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   if (platformOS === "linux") {
     if (osIcon) osIcon.textContent = "🐧";
-    if (osNameLabel) osNameLabel.textContent = "Système Linux détecté";
-    if (osDetailText) osDetailText.textContent = "Ubuntu, Debian ou dérivé Linux";
+    if (osNameLabel) osNameLabel.textContent = t("osDetectedLinux") || "Linux system detected";
+    if (osDetailText) osDetailText.textContent = t("osDetectedLinuxDetail") || "Ubuntu, Debian or Linux derivative";
   } else if (platformOS === "mac") {
     if (osIcon) osIcon.textContent = "🍏";
-    if (osNameLabel) osNameLabel.textContent = "Système macOS détecté";
-    if (osDetailText) osDetailText.textContent = "Apple Silicon ou Intel";
-    if (setupShortcutBadge) setupShortcutBadge.textContent = "⌃ + Shift + S";
+    if (osNameLabel) osNameLabel.textContent = t("osDetectedMac") || "macOS system detected";
+    if (osDetailText) osDetailText.textContent = t("osDetectedMacDetail") || "Apple Silicon or Intel";
   } else if (platformOS === "win") {
     if (osIcon) osIcon.textContent = "🪟";
-    if (osNameLabel) osNameLabel.textContent = "Système Windows détecté";
-    if (osDetailText) osDetailText.textContent = "Microsoft Windows 10/11";
+    if (osNameLabel) osNameLabel.textContent = t("osDetectedWin") || "Windows system detected";
+    if (osDetailText) osDetailText.textContent = t("osDetectedWinDetail") || "Microsoft Windows 10/11";
   } else {
     if (osIcon) osIcon.textContent = "💻";
-    if (osNameLabel) osNameLabel.textContent = "Système détecté";
+    if (osNameLabel) osNameLabel.textContent = t("osDetectedGeneric") || "System detected";
+  }
+
+  /**
+   * Met à jour dynamiquement les badges d'aide clavier selon l'OS et shortcutKey.
+   * @param {"KeyS"|"KeyD"} shortcutKey
+   */
+  function actualiserLibellesRaccourcis(shortcutKey) {
+    const lettre = shortcutKey === "KeyD" ? "D" : "S";
+    const autreLettre = lettre === "D" ? "S" : "D";
+    const principal = platformOS === "mac"
+      ? `⌃ + Shift + ${lettre}`
+      : `Alt + Shift + ${lettre}`;
+    const secondaire = platformOS === "mac"
+      ? `⌃ + Shift + ${autreLettre}`
+      : `Alt + Shift + ${autreLettre}`;
+
+    if (setupShortcutBadge) setupShortcutBadge.textContent = principal;
+    if (setupShortcutAlt) {
+      setupShortcutAlt.textContent = t("shortcutDescMacAlt", [secondaire]) || `(${secondaire})`;
+    }
   }
 
   let testAudioStream = null;
@@ -255,12 +392,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     btn.replaceChildren(spanIcone, spanTexte);
   }
 
-  function definirStatutMicro(element, titre, sousTitre, couleur) {
+  /**
+   * Affiche un état du test micro avec classes CSS sémantiques contrastées (zéro couleur inline).
+   * @param {HTMLElement|null} element
+   * @param {string} titre
+   * @param {string} sousTitre
+   * @param {"warning"|"success"|"error"|""} etat
+   */
+  function definirStatutMicro(element, titre, sousTitre, etat) {
     if (!element) return;
+    appliquerRoleStatut(element, etat === "error");
     element.replaceChildren();
     if (titre) {
       const s = document.createElement("strong");
-      if (couleur) s.style.color = couleur;
+      s.className = etat ? `mvs-mic-status-title is-${etat}` : "mvs-mic-status-title";
       s.textContent = titre;
       element.appendChild(s);
     }
@@ -289,7 +434,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       bar.style.height = "6px";
     });
     if (btnTestMic) {
-      definirContenuBoutonMicro(btnTestMic, "🎙️", t("btnTestMic") || "Tester le microphone");
+      definirContenuBoutonMicro(btnTestMic, "🎙️", t("btnTestMic") || "Test Microphone");
       btnTestMic.classList.remove("mvs-btn-secondary");
       btnTestMic.classList.add("mvs-btn-primary");
     }
@@ -300,21 +445,32 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (testDemarrageEnCours) return;
     if (testAudioStream) {
       arreterTestMicro();
-      if (micStatusText) micStatusText.textContent = t("micStatusIdle") || "Test terminé. Cliquez pour relancer.";
+      appliquerRoleStatut(micStatusText, false);
+      if (micStatusText) micStatusText.textContent = t("micStatusIdle") || "Click Test Microphone to start.";
       return;
     }
 
     testDemarrageEnCours = true;
-    if (micStatusText) micStatusText.textContent = "Demande d'autorisation du microphone dans Firefox…";
+    appliquerRoleStatut(micStatusText, false);
+    if (micStatusText) micStatusText.textContent = t("micStatusRequesting") || "Requesting microphone permission in Firefox…";
     testAudioMaxAmplitude = 0;
     testAudioStartTime = Date.now();
 
     try {
       testAudioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (etapeCourante !== 1) {
+        arreterTestMicro();
+        return;
+      }
+
       const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
       testAudioCtx = new AudioCtxClass();
       if (testAudioCtx.state === "suspended") {
-        await testAudioCtx.resume();
+        await avecTimeout(testAudioCtx.resume(), 2000).catch(() => {});
+      }
+      if (etapeCourante !== 1 || !testAudioStream) {
+        arreterTestMicro();
+        return;
       }
 
       const sourceNode = testAudioCtx.createMediaStreamSource(testAudioStream);
@@ -325,11 +481,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       const freqData = new Uint8Array(testAudioAnalyser.frequencyBinCount);
 
       if (btnTestMic) {
-        definirContenuBoutonMicro(btnTestMic, "⏹️", "Arrêter le test");
+        definirContenuBoutonMicro(btnTestMic, "⏹️", t("btnStopTestMic") || "Stop test");
         btnTestMic.classList.remove("mvs-btn-primary");
         btnTestMic.classList.add("mvs-btn-secondary");
       }
-      if (micStatusText) micStatusText.textContent = "Parlez dans votre micro : les barres doivent réagir !";
+      if (micStatusText) micStatusText.textContent = t("micStatusListening") || "Speak into your microphone!";
 
       testAudioInterval = setInterval(() => {
         if (!testAudioAnalyser) return;
@@ -353,16 +509,16 @@ document.addEventListener("DOMContentLoaded", async () => {
           if (testAudioMaxAmplitude < 1.5) {
             definirStatutMicro(
               micStatusText,
-              "⚠️ Faible niveau audio capté.",
-              "Vérifiez que votre microphone n'est pas coupé ou en sourdine.",
-              "#f59e0b"
+              t("micStatusLowTitle") || "Low audio level detected.",
+              t("micStatusLowDesc") || "Make sure your microphone is not muted.",
+              "warning"
             );
           } else {
             definirStatutMicro(
               micStatusText,
-              "Microphone parfaitement opérationnel ✓",
-              "Signal audio capté avec succès dans Firefox !",
-              "#10b981"
+              t("micStatusOkTitle") || "Microphone working properly",
+              t("micStatusOkDesc") || "Audio signal captured successfully in Firefox!",
+              "success"
             );
           }
         }
@@ -371,9 +527,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (DEBUG) console.warn("[Setup] Erreur test micro :", err);
       definirStatutMicro(
         micStatusText,
-        "Impossible d'accéder au microphone.",
-        "Vérifiez l'autorisation dans la barre d'adresse de Firefox (icône cadenas/micro).",
-        "#ef4444"
+        t("micStatusErrorTitle") || "Unable to access the microphone.",
+        t("micStatusErrorDesc") || "Check permissions in the Firefox address bar.",
+        "error"
       );
       arreterTestMicro();
     } finally {
@@ -385,7 +541,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     btnTestMic.addEventListener("click", demarrerTestMicro);
   }
 
-  // ═════════════════════════════════════════════════════════════════════════
   // ═════════════════════════════════════════════════════════════════════════
   // 3. ÉTAPE 2 : CONFIGURATION DU FOURNISSEUR & TEST DE CONNEXION API
   // ═════════════════════════════════════════════════════════════════════════
@@ -408,22 +563,19 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function construireConfigActive() {
     const provider = selectProvider ? selectProvider.value : "gemini";
-    const config = {
-      provider
-    };
+    const config = { provider };
 
     if (provider === "gemini") {
       config.geminiApiKey = inputGeminiKey ? inputGeminiKey.value.trim() : "";
-      config.geminiModel = "gemini-3.5-transcribe";
+      config.geminiModel = "gemini-transcribe-1";
     } else if (provider === "mistral") {
       config.mistralApiKey = inputMistralKey ? inputMistralKey.value.trim() : "";
       config.mistralModel = selectMistralModel
         ? (globalThis.MVSProviders ? globalThis.MVSProviders.normaliserModeleMistral(selectMistralModel.value) : selectMistralModel.value)
-        : "voxtral-small-transcribe-latest";
+        : "voxtral-small-transcribe-3-0";
     } else if (provider === "local") {
-      config.localSttUrl = inputLocalUrl ? inputLocalUrl.value.trim() : "http://localhost:8000";
+      config.localSttUrl = inputLocalUrl ? inputLocalUrl.value.trim() || "http://localhost:8000" : "http://localhost:8000";
       config.localSttModel = "whisper-1";
-      config.localApiKey = "";
     }
     return config;
   }
@@ -451,6 +603,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (panelLocal) panelLocal.classList.toggle("mvs-hidden", val !== "local");
 
     if (apiTestStatus) {
+      appliquerRoleStatut(apiTestStatus, false);
       apiTestStatus.textContent = "";
       apiTestStatus.className = "mvs-api-status";
     }
@@ -460,6 +613,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     selectProvider.addEventListener("change", actualiserAffichageFournisseur);
   }
 
+  let shortcutKeyCharge = "KeyS";
   try {
     const configExistante = await api.storage.local.get([
       "provider",
@@ -467,7 +621,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       "mistralModel",
       "geminiApiKey",
       "localSttUrl",
-      "caretGemEnabled"
+      "caretGemEnabled",
+      "shortcutKey"
     ]);
 
     if (configExistante.provider && selectProvider) {
@@ -479,7 +634,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (selectMistralModel) {
       const modeleNormalise = globalThis.MVSProviders
         ? globalThis.MVSProviders.normaliserModeleMistral(configExistante.mistralModel)
-        : (configExistante.mistralModel || "voxtral-small-transcribe-latest");
+        : (configExistante.mistralModel || "voxtral-small-transcribe-3-0");
       selectMistralModel.value = modeleNormalise;
     }
     if (configExistante.geminiApiKey && inputGeminiKey) {
@@ -491,19 +646,33 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (typeof configExistante.caretGemEnabled === "boolean" && switchCaretGem) {
       switchCaretGem.checked = configExistante.caretGemEnabled;
     }
+    shortcutKeyCharge = configExistante.shortcutKey === "KeyD" ? "KeyD" : "KeyS";
     actualiserAffichageFournisseur();
   } catch (errStockage) {
     if (DEBUG) console.warn("[Setup] Impossible de lire le storage :", errStockage);
   }
+  actualiserLibellesRaccourcis(shortcutKeyCharge);
 
   if (btnTestApi) {
     btnTestApi.addEventListener("click", async () => {
-      if (apiTestStatus) {
-        apiTestStatus.textContent = "Vérification en cours…";
-        apiTestStatus.className = "mvs-api-status";
+      const configTest = construireConfigActive();
+
+      // Demande de permission optionnelle (indispensable pour Localhost)
+      const permOk = await assurerPermissionsOrigines(configTest);
+      if (!permOk) {
+        appliquerRoleStatut(apiTestStatus, true);
+        if (apiTestStatus) {
+          apiTestStatus.textContent = t("errorPermissionRequired") || "Network permission required.";
+          apiTestStatus.className = "mvs-api-status error";
+        }
+        return;
       }
 
-      const configTest = construireConfigActive("gemini-3.5-transcribe-live");
+      if (apiTestStatus) {
+        appliquerRoleStatut(apiTestStatus, false);
+        apiTestStatus.textContent = t("apiTestChecking") || "Checking connection…";
+        apiTestStatus.className = "mvs-api-status";
+      }
 
       try {
         let res;
@@ -515,19 +684,28 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         if (res && res.success) {
           if (apiTestStatus) {
-            apiTestStatus.textContent = "Connexion réussie ✓ Prêt à l'emploi";
+            appliquerRoleStatut(apiTestStatus, false);
+            apiTestStatus.textContent = t("apiTestSuccess") || "Connection successful.";
             apiTestStatus.className = "mvs-api-status success";
           }
         } else {
-          const detail = res && res.message ? res.message : "Vérifiez votre clé d'API";
+          const detailBrut = (res && res.message) || "";
+          let detail = detailBrut || (t("apiTestCheckKey") || "Please check your API key.");
+          if (detailBrut === "UNAUTHORIZED") detail = t("errorUnauthorized") || detailBrut;
+          else if (detailBrut === "PERMISSION_REQUIRED") detail = t("errorPermissionRequired") || detailBrut;
+          else if (detailBrut === "TIMEOUT") detail = t("errorTimeout") || detailBrut;
+
           if (apiTestStatus) {
-            apiTestStatus.textContent = `Échec de connexion : ${detail}`;
+            appliquerRoleStatut(apiTestStatus, true);
+            apiTestStatus.textContent = `${t("apiTestFailedPrefix") || "Connection failed:"} ${detail}`;
             apiTestStatus.className = "mvs-api-status error";
           }
         }
       } catch (errApi) {
         if (apiTestStatus) {
-          apiTestStatus.textContent = `Erreur réseau : ${errApi.message || "Impossible de joindre le service"}`;
+          appliquerRoleStatut(apiTestStatus, true);
+          const base = t("apiTestNetworkError") || "Network error: unable to reach the service.";
+          apiTestStatus.textContent = errApi && errApi.message ? `${base} (${errApi.message})` : base;
           apiTestStatus.className = "mvs-api-status error";
         }
       }
@@ -535,7 +713,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   // ═════════════════════════════════════════════════════════════════════════
-  // 5. ÉTAPE 4 : BAC À SABLE INTERACTIF (ESSAYEZ LA MAGIE EN DIRECT !)
+  // 4. ÉTAPE 4 : BAC À SABLE INTERACTIF (ESSAYEZ LA MAGIE EN DIRECT !)
   // ═════════════════════════════════════════════════════════════════════════
 
   let demoAudioStream = null;
@@ -545,6 +723,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   let demoMediaRecorder = null;
   let demoAudioChunks = [];
   let demoIsRecording = false;
+  let demoSessionId = 0;
 
   const btnDemoRecord = document.getElementById("btn-demo-record");
   const demoStatusText = document.getElementById("demo-status-text");
@@ -552,16 +731,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   const demoResultContent = document.getElementById("demo-result-content");
   const demoWaveformBars = document.querySelectorAll("#demo-visualizer .mvs-waveform-bar");
 
-  function arreterEnregistrementDemo(annuler = false) {
-    demoIsRecording = false;
+  function arreterFluxDemo() {
     if (demoAudioInterval) {
       clearInterval(demoAudioInterval);
       demoAudioInterval = null;
-    }
-    if (demoMediaRecorder && demoMediaRecorder.state !== "inactive") {
-      try {
-        demoMediaRecorder.stop();
-      } catch {}
     }
     if (demoAudioStream) {
       demoAudioStream.getTracks().forEach((track) => track.stop());
@@ -574,30 +747,74 @@ document.addEventListener("DOMContentLoaded", async () => {
     demoWaveformBars.forEach((bar) => {
       bar.style.height = "6px";
     });
+  }
+
+  function arreterEnregistrementDemo(annuler = false) {
+    if (annuler) demoSessionId += 1;
+    demoIsRecording = false;
+    if (demoMediaRecorder && demoMediaRecorder.state !== "inactive") {
+      try {
+        demoMediaRecorder.stop();
+      } catch {
+        /* Ignorer */
+      }
+    }
+    arreterFluxDemo();
     demoAudioChunks = [];
 
     if (btnDemoRecord) {
       btnDemoRecord.disabled = false;
       btnDemoRecord.classList.remove("mvs-btn-secondary");
       btnDemoRecord.classList.add("mvs-btn-primary");
-      definirContenuBoutonMicro(btnDemoRecord, "🎙️", t("btnDemoRecord") || "Lire la phrase à voix haute");
+      definirContenuBoutonMicro(btnDemoRecord, "🎙️", t("btnDemoRecord") || "Read sentence out loud");
     }
 
     if (annuler && demoStatusText) {
-      demoStatusText.textContent = t("demoStatusIdle") || "Cliquez sur « Lire la phrase » et parlez à voix haute.";
+      appliquerRoleStatut(demoStatusText, false);
+      demoStatusText.textContent = t("demoStatusIdle") || "Click Read sentence and speak out loud.";
     }
+  }
+
+  /**
+   * Arrête MediaRecorder proprement avec un délai borné (2,5 s) pour éviter tout blocage.
+   * @param {MediaRecorder} recorder
+   * @returns {Promise<void>}
+   */
+  function arreterRecorderAvecTimeout(recorder) {
+    return new Promise((resolve) => {
+      if (!recorder || recorder.state !== "recording") {
+        resolve();
+        return;
+      }
+      let termine = false;
+      const finir = () => {
+        if (termine) return;
+        termine = true;
+        clearTimeout(timer);
+        resolve();
+      };
+      const timer = setTimeout(finir, 2500);
+      recorder.addEventListener("stop", finir, { once: true });
+      try {
+        recorder.stop();
+      } catch {
+        finir();
+      }
+    });
   }
 
   let demoDemarrageEnCours = false;
   async function demarrerEnregistrementDemo() {
     if (demoDemarrageEnCours) return;
     if (demoIsRecording) {
+      const sessionIdActive = demoSessionId;
+      appliquerRoleStatut(demoStatusText, false);
       if (demoStatusText) {
-        demoStatusText.textContent = t("demoStatusProcessing") || "Nettoyage sémantique en cours… ✨";
+        demoStatusText.textContent = t("demoStatusProcessing") || "Semantic cleaning in progress…";
       }
       if (btnDemoRecord) {
         btnDemoRecord.disabled = true;
-        definirContenuBoutonMicro(btnDemoRecord, "⏳", "Traitement IA en cours…");
+        definirContenuBoutonMicro(btnDemoRecord, "⏳", t("demoBtnProcessing") || "AI processing…");
       }
 
       demoIsRecording = false;
@@ -609,32 +826,34 @@ document.addEventListener("DOMContentLoaded", async () => {
         bar.style.height = "6px";
       });
 
-      if (demoMediaRecorder && demoMediaRecorder.state === "recording") {
-        demoMediaRecorder.addEventListener("stop", async () => {
-          await traiterAudioDemo();
-        }, { once: true });
-        try {
-          demoMediaRecorder.stop();
-        } catch {
-          await traiterAudioDemo();
-        }
-      } else {
-        await traiterAudioDemo();
-      }
+      await arreterRecorderAvecTimeout(demoMediaRecorder);
+      // Garde d'étape et de session après arrêt asynchrone
+      if (etapeCourante !== 4 || sessionIdActive !== demoSessionId) return;
+      await traiterAudioDemo(sessionIdActive);
       return;
     }
 
     demoDemarrageEnCours = true;
+    const sessionIdActive = ++demoSessionId;
     if (demoResultBox) demoResultBox.classList.add("mvs-hidden");
     if (demoResultContent) demoResultContent.textContent = "";
     demoAudioChunks = [];
 
     try {
       demoAudioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (etapeCourante !== 4 || sessionIdActive !== demoSessionId) {
+        arreterEnregistrementDemo(true);
+        return;
+      }
+
       const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
       demoAudioCtx = new AudioCtxClass();
       if (demoAudioCtx.state === "suspended") {
-        await demoAudioCtx.resume();
+        await avecTimeout(demoAudioCtx.resume(), 2000).catch(() => {});
+      }
+      if (etapeCourante !== 4 || sessionIdActive !== demoSessionId || !demoAudioStream) {
+        arreterEnregistrementDemo(true);
+        return;
       }
 
       const sourceNode = demoAudioCtx.createMediaStreamSource(demoAudioStream);
@@ -658,16 +877,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
       }, 70);
 
-      let mime = "audio/webm";
-      if (typeof MediaRecorder !== "undefined") {
-        if (MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) {
-          mime = "audio/webm;codecs=opus";
-        } else if (MediaRecorder.isTypeSupported("audio/webm")) {
-          mime = "audio/webm";
-        }
-      }
+      const mime = choisirMimeTypeMediaRecorder();
+      demoMediaRecorder = mime
+        ? new MediaRecorder(demoAudioStream, { mimeType: mime })
+        : new MediaRecorder(demoAudioStream);
 
-      demoMediaRecorder = new MediaRecorder(demoAudioStream, { mimeType: mime });
       demoMediaRecorder.onerror = (e) => {
         if (DEBUG) console.warn("[Setup] Erreur MediaRecorder démo :", e);
         arreterEnregistrementDemo(true);
@@ -683,43 +897,39 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (btnDemoRecord) {
         btnDemoRecord.classList.remove("mvs-btn-primary");
         btnDemoRecord.classList.add("mvs-btn-secondary");
-        definirContenuBoutonMicro(btnDemoRecord, "⏹️", t("btnDemoStop") || "Arrêter et voir le résultat");
+        definirContenuBoutonMicro(btnDemoRecord, "⏹️", t("btnDemoStop") || "Stop and view result");
       }
+      appliquerRoleStatut(demoStatusText, false);
       if (demoStatusText) {
-        demoStatusText.textContent = t("demoStatusRecording") || "Enregistrement en cours… Lisez la phrase à voix haute.";
+        demoStatusText.textContent = t("demoStatusRecording") || "Recording… Read the sentence out loud.";
       }
     } catch (errDemoMic) {
       if (DEBUG) console.warn("[Setup] Erreur micro démo :", errDemoMic);
       arreterEnregistrementDemo(true);
+      appliquerRoleStatut(demoStatusText, true);
       if (demoStatusText) {
-        demoStatusText.textContent = "Impossible d'accéder au micro. Veuillez vérifier vos autorisations à l'étape 1.";
+        demoStatusText.textContent = t("demoErrMic") || "Unable to access the microphone. Check Step 1.";
       }
     } finally {
       demoDemarrageEnCours = false;
     }
   }
 
-  async function traiterAudioDemo() {
-    if (demoAudioStream) {
-      demoAudioStream.getTracks().forEach((track) => track.stop());
-      demoAudioStream = null;
-    }
-    if (demoAudioCtx && demoAudioCtx.state !== "closed") {
-      demoAudioCtx.close().catch(() => {});
-      demoAudioCtx = null;
-    }
+  async function traiterAudioDemo(sessionIdActive) {
+    arreterFluxDemo();
 
     const mime = (demoMediaRecorder && demoMediaRecorder.mimeType) || "audio/webm";
     const blobFinal = new Blob(demoAudioChunks, { type: mime });
+    demoAudioChunks = [];
 
     if (blobFinal.size < 200) {
-      demoAudioChunks = [];
+      appliquerRoleStatut(demoStatusText, true);
       if (demoStatusText) {
-        demoStatusText.textContent = "Aucun son suffisant capté. Réessayez en parlant bien distinctement.";
+        demoStatusText.textContent = t("demoErrTooShort") || "Not enough audio captured.";
       }
       if (btnDemoRecord) {
         btnDemoRecord.disabled = false;
-        definirContenuBoutonMicro(btnDemoRecord, "🎙️", t("btnDemoRecord") || "Lire la phrase à voix haute");
+        definirContenuBoutonMicro(btnDemoRecord, "🎙️", t("btnDemoRecord") || "Read sentence out loud");
         btnDemoRecord.classList.remove("mvs-btn-secondary");
         btnDemoRecord.classList.add("mvs-btn-primary");
       }
@@ -727,8 +937,19 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     try {
-      const base64Audio = await blobVersBase64(blobFinal);
       const configDemo = construireConfigActive();
+      const permOk = await assurerPermissionsOrigines(configDemo);
+      if (etapeCourante !== 4 || sessionIdActive !== demoSessionId) return;
+      if (!permOk) {
+        appliquerRoleStatut(demoStatusText, true);
+        if (demoStatusText) {
+          demoStatusText.textContent = t("errorPermissionRequired") || "Network permission required.";
+        }
+        return;
+      }
+
+      const base64Audio = await blobVersBase64(blobFinal);
+      if (etapeCourante !== 4 || sessionIdActive !== demoSessionId) return;
 
       let resultat;
       if (globalThis.MVSProviders) {
@@ -740,7 +961,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         );
       }
 
-      if (etapeCourante !== 4) return;
+      if (etapeCourante !== 4 || sessionIdActive !== demoSessionId) return;
 
       if (resultat && resultat.text && resultat.text.trim()) {
         if (demoResultContent) {
@@ -749,25 +970,28 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (demoResultBox) {
           demoResultBox.classList.remove("mvs-hidden");
         }
+        appliquerRoleStatut(demoStatusText, false);
         if (demoStatusText) {
-          demoStatusText.textContent = "Transcription et nettoyage sémantique réussis ✓";
+          demoStatusText.textContent = t("demoStatusSuccess") || "Transcription succeeded.";
         }
       } else {
+        appliquerRoleStatut(demoStatusText, false);
         if (demoStatusText) {
-          demoStatusText.textContent = "Le moteur n'a retourné aucun texte. Vérifiez votre clé API à l'étape 2.";
+          demoStatusText.textContent = t("demoStatusEmpty") || "No text returned. Check your API key in Step 2.";
         }
       }
     } catch (errTranscription) {
       if (DEBUG) console.warn("[Setup] Erreur transcription démo :", errTranscription);
-      if (etapeCourante === 4 && demoStatusText) {
-        const msg = errTranscription && errTranscription.message ? errTranscription.message : "Erreur réseau";
-        demoStatusText.textContent = `Échec de transcription : ${msg}. Vérifiez votre clé d'API.`;
+      if (etapeCourante === 4 && sessionIdActive === demoSessionId && demoStatusText) {
+        appliquerRoleStatut(demoStatusText, true);
+        const msg = errTranscription && errTranscription.message ? errTranscription.message : (t("errorNetwork") || "Network error");
+        demoStatusText.textContent = `${t("demoStatusErrorPrefix") || "Transcription failed:"} ${msg}`;
       }
     } finally {
       demoAudioChunks = [];
       if (btnDemoRecord) {
         btnDemoRecord.disabled = false;
-        definirContenuBoutonMicro(btnDemoRecord, "🎙️", t("btnDemoRecord") || "Lire la phrase à voix haute");
+        definirContenuBoutonMicro(btnDemoRecord, "🎙️", t("btnDemoRecord") || "Read sentence out loud");
         btnDemoRecord.classList.remove("mvs-btn-secondary");
         btnDemoRecord.classList.add("mvs-btn-primary");
       }
@@ -779,14 +1003,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   // ═════════════════════════════════════════════════════════════════════════
-  // 6. ÉTAPE 5 : FINALISATION & SAUVEGARDE GLOBALE
+  // 5. ÉTAPE 5 : FINALISATION & SAUVEGARDE GLOBALE
   // ═════════════════════════════════════════════════════════════════════════
 
   const btnFinish = document.getElementById("btn-finish-setup");
   if (btnFinish) {
     btnFinish.addEventListener("click", async () => {
       btnFinish.disabled = true;
-      btnFinish.textContent = "Enregistrement en cours…";
+      btnFinish.textContent = t("btnSaving") || "Saving…";
 
       const configSauvegarde = {
         ...construireConfigActive(),
@@ -795,7 +1019,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       try {
         await api.storage.local.set(configSauvegarde);
-        btnFinish.textContent = "Configuration enregistrée ✓";
+        btnFinish.textContent = t("statusSaved") || "Settings saved.";
 
         setTimeout(async () => {
           try {
@@ -807,13 +1031,13 @@ document.addEventListener("DOMContentLoaded", async () => {
               }
             }
           } catch {
-            /* Fallback */
+            /* Repli */
           }
           window.close();
         }, 800);
       } catch (errSave) {
         btnFinish.disabled = false;
-        btnFinish.textContent = "Erreur lors de la sauvegarde";
+        btnFinish.textContent = t("btnSaveError") || "Error saving settings";
         if (DEBUG) console.error("[Setup] Erreur de sauvegarde :", errSave);
       }
     });

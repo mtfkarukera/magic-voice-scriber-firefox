@@ -5,8 +5,9 @@
  * Responsabilités :
  *   1. Détecter l'onglet actif et le domaine courant (liste noire sitesExclus)
  *   2. Basculer le mode furtif de la Goutte Vocale (caretGemEnabled)
- *   3. Sélectionner le raccourci clavier (Alt+Shift+S / Alt+Shift+D avec détection macOS ⌥)
+ *   3. Sélectionner le raccourci clavier (Alt+Shift+S/D ou ⌃+Shift+S/D sur macOS)
  *   4. Lancer instantanément la dictée ou ouvrir l'assistant / options
+ *   5. Annuler visuellement tout changement optimiste en cas d'échec IPC (rollback)
  *
  * Auteur : MTF Karukera
  */
@@ -28,7 +29,7 @@ function t(cle) {
       if (msg) return msg;
     }
   } catch {
-    /* Fallback silencieux */
+    /* Repli silencieux */
   }
   return "";
 }
@@ -43,7 +44,9 @@ function appliquerI18n() {
       if (uiLang) {
         document.documentElement.lang = uiLang.substring(0, 2);
       }
-    } catch {}
+    } catch {
+      /* Ignorer */
+    }
   }
 
   document.querySelectorAll("[data-i18n]").forEach((el) => {
@@ -56,6 +59,12 @@ function appliquerI18n() {
     const cle = el.getAttribute("data-i18n-title");
     const msg = t(cle);
     if (msg) el.setAttribute("title", msg);
+  });
+
+  document.querySelectorAll("[data-i18n-aria-label]").forEach((el) => {
+    const cle = el.getAttribute("data-i18n-aria-label");
+    const msg = t(cle);
+    if (msg) el.setAttribute("aria-label", msg);
   });
 }
 
@@ -77,7 +86,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const btnOpenSetup = document.getElementById("btn-open-setup");
   const btnOpenOptions = document.getElementById("btn-open-options");
 
-  // Version dynamique depuis le manifest
+  // Version dynamique depuis le manifest (sans flash v1.0.0 codé en dur)
   const versionEl = document.querySelector(".mvs-popup-version");
   if (versionEl && api && api.runtime && typeof api.runtime.getManifest === "function") {
     try {
@@ -85,33 +94,29 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (manifest && manifest.version) {
         versionEl.textContent = `v${manifest.version}`;
       }
-    } catch {}
+    } catch {
+      /* Ignorer */
+    }
   }
 
-  // Détection macOS pour le formatage visuel des touches
+  // Détection macOS cohérente avec manifest.json (MacCtrl+Shift+S)
   const estMac = /Mac/i.test(navigator.userAgent || navigator.platform || "");
-  if (labelShortcutS) labelShortcutS.textContent = estMac ? "⌃ ⇧ S" : "Alt + Shift + S";
-  if (labelShortcutD) labelShortcutD.textContent = estMac ? "⌃ ⇧ D" : "Alt + Shift + D";
+  if (labelShortcutS) labelShortcutS.textContent = estMac ? "⌃ + Shift + S" : "Alt + Shift + S";
+  if (labelShortcutD) labelShortcutD.textContent = estMac ? "⌃ + Shift + D" : "Alt + Shift + D";
 
   let domaineActif = "";
-  let ongletActifId = null;
 
   // 1. Détection de l'onglet et du domaine actif
   try {
     const onglets = await api.tabs.query({ active: true, currentWindow: true });
-    if (onglets && onglets[0]) {
-      ongletActifId = onglets[0].id;
-      if (onglets[0].url) {
-        try {
-          const u = new URL(onglets[0].url);
-          if (u.protocol === "http:" || u.protocol === "https:") {
-            domaineActif = u.hostname.toLowerCase();
-          } else {
-            domaineActif = "";
-          }
-        } catch {
-          domaineActif = "";
+    if (onglets && onglets[0] && onglets[0].url) {
+      try {
+        const u = new URL(onglets[0].url);
+        if (u.protocol === "http:" || u.protocol === "https:") {
+          domaineActif = u.hostname.toLowerCase();
         }
+      } catch {
+        domaineActif = "";
       }
     }
   } catch (err) {
@@ -122,7 +127,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (domaineActif) {
       domainNameEl.textContent = domaineActif;
     } else {
-      domainNameEl.textContent = t("popupDomainSystem") || "Page système / non supportée";
+      domainNameEl.textContent = t("popupDomainSystem") || "System / unsupported page";
       if (switchSite) switchSite.disabled = true;
     }
   }
@@ -152,86 +157,86 @@ document.addEventListener("DOMContentLoaded", async () => {
     switchCaretGem.checked = Boolean(config.caretGemEnabled);
   }
 
-  // État du raccourci clavier sélectionné
-  const raccourciActif = config.shortcutKey === "KeyD" ? "KeyD" : "KeyS";
-  if (raccourciActif === "KeyD") {
-    btnShortcutD.classList.add("active");
-    btnShortcutD.setAttribute("aria-pressed", "true");
-    btnShortcutS.classList.remove("active");
-    btnShortcutS.setAttribute("aria-pressed", "false");
-  } else {
-    btnShortcutS.classList.add("active");
-    btnShortcutS.setAttribute("aria-pressed", "true");
-    btnShortcutD.classList.remove("active");
-    btnShortcutD.setAttribute("aria-pressed", "false");
-  }
-
   /**
-   * Notifie l'onglet actif du rechargement des paramètres web.
+   * Met à jour visuellement le sélecteur segmenté de raccourci clavier.
+   * @param {"KeyS"|"KeyD"} code
    */
-  async function notifierOngletActif() {
-    if (!ongletActifId) return;
-    try {
-      await api.tabs.sendMessage(ongletActifId, { action: "configUpdated" });
-    } catch {
-      /* Ignorer si le script n'est pas encore injecté */
+  function appliquerEtatRaccourci(code) {
+    const touche = code === "KeyD" ? "KeyD" : "KeyS";
+    if (btnShortcutS && btnShortcutD) {
+      btnShortcutD.classList.toggle("active", touche === "KeyD");
+      btnShortcutD.setAttribute("aria-pressed", touche === "KeyD" ? "true" : "false");
+      btnShortcutS.classList.toggle("active", touche === "KeyS");
+      btnShortcutS.setAttribute("aria-pressed", touche === "KeyS" ? "true" : "false");
     }
   }
 
-  // 3. Gestionnaire du toggle Activation sur le site courant
+  // État initial du raccourci clavier sélectionné
+  let raccourciActif = config.shortcutKey === "KeyD" ? "KeyD" : "KeyS";
+  appliquerEtatRaccourci(raccourciActif);
+
+  // 3. Gestionnaire du toggle Activation sur le site courant (avec rollback IPC)
   if (switchSite && domaineActif) {
     switchSite.addEventListener("change", async () => {
-      const activeSurCeSite = switchSite.checked;
+      const nouvelEtat = switchSite.checked;
+      const ancienEtat = !nouvelEtat;
       try {
-        await api.runtime.sendMessage({
+        const res = await api.runtime.sendMessage({
           action: "toggleDomainExclusion",
           domain: domaineActif,
-          enabled: activeSurCeSite
+          enabled: nouvelEtat
         });
-        await notifierOngletActif();
+        if (!res || res.success === false) {
+          switchSite.checked = ancienEtat;
+        }
       } catch (err) {
+        switchSite.checked = ancienEtat;
         if (DEBUG) console.error("[MagicVoiceScriber] Erreur toggleDomainExclusion :", err);
       }
     });
   }
 
-  // 4. Gestionnaire du toggle Goutte Vocale au repos
+  // 4. Gestionnaire du toggle Goutte Vocale au repos (avec rollback IPC)
   if (switchCaretGem) {
     switchCaretGem.addEventListener("change", async () => {
-      const activee = switchCaretGem.checked;
+      const nouvelEtat = switchCaretGem.checked;
+      const ancienEtat = !nouvelEtat;
       try {
-        await api.runtime.sendMessage({
+        const res = await api.runtime.sendMessage({
           action: "updateWebConfig",
-          caretGemEnabled: activee
+          caretGemEnabled: nouvelEtat
         });
-        await notifierOngletActif();
+        if (!res || res.success === false) {
+          switchCaretGem.checked = ancienEtat;
+        }
       } catch (err) {
+        switchCaretGem.checked = ancienEtat;
         if (DEBUG) console.error("[MagicVoiceScriber] Erreur updateWebConfig caretGem :", err);
       }
     });
   }
 
-  // 5. Gestionnaire de bascule du raccourci clavier
-  function selectionnerRaccourci(code) {
+  // 5. Gestionnaire de bascule du raccourci clavier (avec rollback IPC)
+  async function selectionnerRaccourci(code) {
     const touche = code === "KeyD" ? "KeyD" : "KeyS";
-    if (touche === "KeyD") {
-      btnShortcutD.classList.add("active");
-      btnShortcutD.setAttribute("aria-pressed", "true");
-      btnShortcutS.classList.remove("active");
-      btnShortcutS.setAttribute("aria-pressed", "false");
-    } else {
-      btnShortcutS.classList.add("active");
-      btnShortcutS.setAttribute("aria-pressed", "true");
-      btnShortcutD.classList.remove("active");
-      btnShortcutD.setAttribute("aria-pressed", "false");
-    }
-    api.runtime
-      .sendMessage({
+    const ancienRaccourci = raccourciActif;
+    if (touche === ancienRaccourci) return;
+
+    appliquerEtatRaccourci(touche);
+    try {
+      const res = await api.runtime.sendMessage({
         action: "updateWebConfig",
         shortcutKey: touche
-      })
-      .then(() => notifierOngletActif())
-      .catch(() => {});
+      });
+      if (res && res.success !== false) {
+        raccourciActif = touche;
+      } else {
+        appliquerEtatRaccourci(ancienRaccourci);
+      }
+    } catch (err) {
+      appliquerEtatRaccourci(ancienRaccourci);
+      if (DEBUG) console.error("[MagicVoiceScriber] Erreur updateWebConfig shortcutKey :", err);
+    }
   }
 
   if (btnShortcutS) {

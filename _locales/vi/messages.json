@@ -1,7 +1,35 @@
 {
+  "apiTestCheckKey": {
+    "message": "Vui lòng kiểm tra khóa API của bạn.",
+    "description": "Chi tiết mặc định lỗi API"
+  },
+  "apiTestChecking": {
+    "message": "Đang kiểm tra kết nối…",
+    "description": "Trạng thái kiểm tra API"
+  },
+  "apiTestFailedPrefix": {
+    "message": "Kết nối thất bại:",
+    "description": "Tiền tố lỗi kiểm tra API"
+  },
+  "apiTestNetworkError": {
+    "message": "Lỗi mạng: không thể kết nối đến dịch vụ.",
+    "description": "Lỗi mạng kiểm tra API"
+  },
+  "apiTestSuccess": {
+    "message": "Kết nối thành công. Sẵn sàng sử dụng.",
+    "description": "Trạng thái thành công kiểm tra API"
+  },
   "badgeDefault": {
     "message": "Mặc định",
     "description": "Huy hiệu mặc định"
+  },
+  "badgeLocal": {
+    "message": "Localhost (Whisper)",
+    "description": "Huy hiệu cục bộ"
+  },
+  "badgeMistral": {
+    "message": "Mistral AI (Voxtral 3)",
+    "description": "Huy hiệu Mistral"
   },
   "badgePermissionWarnTitle": {
     "message": "Cần cấp quyền — Nhấp để cấp quyền với 1 cú nhấp",
@@ -79,9 +107,27 @@
     "message": "📖 Xem hướng dẫn từng bước (Sao lưu hồ sơ & APT Pinning) →",
     "description": "Bouton tutoriel Ubuntu Snap deb"
   },
+  "btnRemoveDomain": {
+    "message": "Xóa $DOMAIN$",
+    "description": "Nhãn trợ năng xóa tên miền bị loại trừ",
+    "placeholders": {
+      "domain": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "btnSaveError": {
+    "message": "Lỗi khi lưu",
+    "description": "Nút lỗi lưu cấu hình"
+  },
   "btnSaveOptions": {
     "message": "Lưu cài đặt",
     "description": "Nút lưu cài đặt"
+  },
+  "btnSaving": {
+    "message": "Đang lưu…",
+    "description": "Nút đang lưu cấu hình"
   },
   "btnSettingsTitle": {
     "message": "Mở cài đặt",
@@ -94,6 +140,10 @@
   "btnStopLabel": {
     "message": "Hoàn tất & Chèn",
     "description": "Nhãn nút hoàn tất"
+  },
+  "btnStopTestMic": {
+    "message": "Dừng kiểm tra",
+    "description": "Nút dừng kiểm tra micrô"
   },
   "btnStopTitle": {
     "message": "Dừng ghi âm và chèn văn bản đã làm sạch (Enter)",
@@ -111,6 +161,14 @@
     "message": "Hiện / Ẩn khóa API",
     "description": "Chú giải nút hiện/ẩn"
   },
+  "btnToggleVisibility": {
+    "message": "Hiện / ẩn khóa API",
+    "description": "Nhãn trợ năng nút ẩn/hiện khóa API"
+  },
+  "caretStartDictation": {
+    "message": "Bắt đầu đọc chính tả (Alt+Shift+S)",
+    "description": "Nhãn trợ năng của Giọt thanh âm"
+  },
   "cmdCopied": {
     "message": "Đã sao chép lệnh ✓",
     "description": "Notification copie commande bash"
@@ -124,7 +182,7 @@
     "description": "Nhãn ngắn cho nút trên thanh công cụ soạn thảo"
   },
   "composeActionTitle": {
-    "message": "PC: Alt+Shift+S • Mac: ⌘⇧S hoặc ⌥⇧S",
+    "message": "PC: Alt+Shift+S • Mac: ⌃⇧S hoặc ⌃⇧D",
     "description": "Chú giải nút trên thanh công cụ soạn thảo"
   },
   "demoBadgeAutocorrect": {
@@ -139,6 +197,18 @@
     "message": "Đã thêm dấu câu ✓",
     "description": "Huy hiệu chấm câu"
   },
+  "demoBtnProcessing": {
+    "message": "Đang xử lý bằng AI…",
+    "description": "Nút demo đang xử lý"
+  },
+  "demoErrMic": {
+    "message": "Không thể truy cập micrô. Kiểm tra quyền ở bước 1.",
+    "description": "Lỗi micrô demo"
+  },
+  "demoErrTooShort": {
+    "message": "Chưa thu đủ âm thanh. Vui lòng nói rõ ràng và thử lại.",
+    "description": "Lỗi âm thanh demo quá ngắn"
+  },
   "demoPromptLabel": {
     "message": "💬 Đọc to câu này:",
     "description": "Nhãn hướng dẫn bản demo"
@@ -150,6 +220,14 @@
   "demoResultTitle": {
     "message": "Kết quả làm sạch bởi Magic Voice Scriber:",
     "description": "Tiêu đề kết quả bản demo"
+  },
+  "demoStatusEmpty": {
+    "message": "Công cụ không trả về văn bản nào. Kiểm tra khóa API ở bước 2.",
+    "description": "Trạng thái demo trống"
+  },
+  "demoStatusErrorPrefix": {
+    "message": "Phiên âm thất bại:",
+    "description": "Tiền tố lỗi demo"
   },
   "demoStatusIdle": {
     "message": "Nhấp vào 'Đọc câu' và nói to.",
@@ -163,6 +241,10 @@
     "message": "Đang ghi âm… Hãy đọc to câu trên.",
     "description": "Trạng thái ghi âm bản demo"
   },
+  "demoStatusSuccess": {
+    "message": "Phiên âm và làm sạch ngữ nghĩa thành công.",
+    "description": "Trạng thái demo thành công"
+  },
   "domainAlreadyExcluded": {
     "message": "Tên miền này đã có trong danh sách loại trừ.",
     "description": "Erreur domaine déjà présent"
@@ -175,9 +257,17 @@
     "message": "Bản ghi quá ngắn hoặc không có âm thanh. Vui lòng thử lại.",
     "description": "Lỗi khi bản ghi âm không chứa dữ liệu khả dụng"
   },
+  "errorGeneric": {
+    "message": "Lỗi phiên âm. Vui lòng thử lại.",
+    "description": "Lỗi phiên âm chung"
+  },
   "errorInsertFailed": {
-    "message": "Không thể chèn văn bản vào trình soạn thảo email.",
-    "description": "Lỗi chèn DOM"
+    "message": "Không thể chèn văn bản vào trường văn bản đang hoạt động.",
+    "description": "Lỗi khi chèn văn bản trên trang web"
+  },
+  "errorMicDenied": {
+    "message": "Quyền truy cập micrô bị từ chối. Vui lòng cho phép micrô cho trang này trong Firefox.",
+    "description": "Lỗi từ chối quyền micrô"
   },
   "errorMicPermission": {
     "message": "Quyền truy cập micrô bị từ chối. Vui lòng cấp quyền sử dụng micrô.",
@@ -190,6 +280,10 @@
   "errorNoAudio": {
     "message": "Không phát hiện âm thanh. Vui lòng nói và thử lại.",
     "description": "Lỗi không có âm thanh"
+  },
+  "errorPermissionRequired": {
+    "message": "Cần cấp quyền mạng để kết nối với công cụ này. Vui lòng chấp nhận yêu cầu cấp quyền.",
+    "description": "Lỗi thiếu quyền máy chủ tùy chọn"
   },
   "errorRateLimited": {
     "message": "Đã vượt quá hạn ngạch hoặc giới hạn yêu cầu API (429). Vui lòng đợi.",
@@ -211,6 +305,10 @@
     "message": "Khóa API không hợp lệ hoặc bị thiếu. Vui lòng kiểm tra cài đặt.",
     "description": "Lỗi 401/403"
   },
+  "excludedSitePlaceholder": {
+    "message": "vd. nganhang.vn, noibo.congty.vn",
+    "description": "Gợi ý ô nhập trang web bị loại trừ"
+  },
   "extDescription": {
     "message": "Trải nghiệm nhập liệu bằng giọng nói mượt mà lấy cảm hứng từ các công cụ như Google Rambler hoặc Mistral Voxtral cho Firefox",
     "description": "Mô tả tiện ích mở rộng"
@@ -219,13 +317,21 @@
     "message": "Magic Voice Scriber",
     "description": "Tên tiện ích mở rộng"
   },
+  "externalLinkNotice": {
+    "message": "(tab mới)",
+    "description": "Lưu ý liên kết mở trong tab mới"
+  },
   "geminiModelBatch": {
-    "message": "gemini-3.5-transcribe — Bản ghi đầy đủ (Push-to-Talk qua REST)",
+    "message": "gemini-transcribe-1 — Bản ghi đầy đủ (Push-to-Talk qua REST)",
     "description": "Tùy chọn 1 mô hình Gemini"
   },
   "geminiModelLive": {
-    "message": "gemini-3.5-transcribe-live — Hiển thị từng từ khi bạnพูด/nói (WebSocket)",
+    "message": "gemini-transcribe-live-1 — Hiển thị từng từ khi bạnnói (WebSocket)",
     "description": "Tùy chọn 2 mô hình Gemini"
+  },
+  "geminiVocabCounterLimit": {
+    "message": "Đã đạt giới hạn: chỉ 1.000 thuật ngữ duy nhất đầu tiên được lưu và gửi tới Gemini.",
+    "description": "Cảnh báo khi từ vựng tùy chỉnh vượt quá 1.000 thuật ngữ"
   },
   "helpCaretGemEnabled": {
     "message": "Hiển thị giọt màu cam kín đáo ở bên phải trường đang hoạt động. Văn bản được chèn tại đúng vị trí con trỏ của bạn.",
@@ -234,6 +340,10 @@
   "helpGeminiApiKey": {
     "message": "Nhận khóa miễn phí tại aistudio.google.com",
     "description": "Trợ giúp khóa Gemini"
+  },
+  "helpGeminiCustomVocab": {
+    "message": "Thêm tối đa 1.000 tên riêng, từ viết tắt hoặc thuật ngữ chuyên ngành để tăng độ chính xác với Gemini Transcribe 1.",
+    "description": "Trợ giúp cho từ vựng tùy chỉnh của Gemini"
   },
   "helpGeminiGet": {
     "message": "Nhận khóa API miễn phí trong 30 giây tại ",
@@ -244,8 +354,8 @@
     "description": "Trợ giúp mô hình Gemini"
   },
   "helpLocalMode": {
-    "message": "Đảm bảo máy chủ Whisper cục bộ và LLM của bạn đang chạy.",
-    "description": "Trợ giúp chế độ cục bộ"
+    "message": "Đảm bảo máy chủ Whisper cục bộ của bạn (vd. faster-whisper trên :8000) đang chạy.",
+    "description": "Trợ giúp chế độ cục bộ STT 1 lần"
   },
   "helpMistralKey": {
     "message": "Lấy khóa API cá nhân của bạn tại console.mistral.ai.",
@@ -260,12 +370,12 @@
     "description": "Mẹo quy trình 2 bước"
   },
   "helpProviderGemini": {
-    "message": "Sử dụng trực tiếp các mô hình Gemini 3.5 Transcribe ở chế độ SMART (loại bỏ từ đệm, tự sửa lỗi và định dạng chỉ trong một bước).",
+    "message": "Sử dụng trực tiếp các mô hình Gemini Transcribe 1 ở chế độ SMART (loại bỏ từ đệm, tự sửa lỗi và định dạng chỉ trong một bước).",
     "description": "Trợ giúp Gemini"
   },
   "helpProviderLocal": {
-    "message": "Xử lý ngoại tuyến 100 % và bảo mật tuyệt đối trên máy tính của bạn qua máy chủ Whisper cục bộ và Ollama hoặc LM Studio.",
-    "description": "Trợ giúp Cục bộ"
+    "message": "Xử lý ngoại tuyến 100 % và bảo mật tuyệt đối trên máy tính qua máy chủ Whisper cục bộ (tương thích /v1/audio/transcriptions).",
+    "description": "Trợ giúp nhà cung cấp cục bộ STT 1 lần"
   },
   "helpProviderMistral": {
     "message": "Chuyển giọng nói thành văn bản 1 bước siêu chính xác với Voxtral Small hoặc Mini Transcribe 3.",
@@ -294,6 +404,10 @@
   "labelGeminiApiKey": {
     "message": "Khóa API Google AI Studio",
     "description": "Nhãn khóa Gemini"
+  },
+  "labelGeminiCustomVocab": {
+    "message": "Từ vựng tùy chỉnh (tùy chọn):",
+    "description": "Nhãn cho từ vựng tùy chỉnh của Gemini"
   },
   "labelGeminiModel": {
     "message": "Mô hình phiên âm Gemini",
@@ -375,13 +489,49 @@
     "message": "Cài đặt Magic Voice Scriber…",
     "description": "Mục menu ngữ cảnh mở cài đặt"
   },
+  "micOriginNotice": {
+    "message": "Quan trọng: trong Firefox, quyền sử dụng micrô gắn với nguồn gốc của từng trang web đang truy cập (không chỉ riêng tiện ích). Khi bạn chọn «Ghi nhớ quyết định này», Firefox chỉ lưu quyền cho trang web đó.",
+    "description": "Thông báo F-06 Tùy chọn B nguồn gốc micrô"
+  },
   "micPrefRequiredMessage": {
     "message": "Quyền truy cập micrô trong Firefox: khi lời nhắc xuất hiện, hãy chọn «Ghi nhớ quyết định này» rồi nhấp vào «Cho phép».",
     "description": "Hướng dẫn bật micro một lần trong Thunderbird"
   },
+  "micStatusErrorDesc": {
+    "message": "Kiểm tra quyền trên thanh địa chỉ Firefox (biểu tượng khóa hoặc micrô).",
+    "description": "Mô tả lỗi micrô"
+  },
+  "micStatusErrorTitle": {
+    "message": "Không thể truy cập micrô.",
+    "description": "Tiêu đề lỗi micrô"
+  },
   "micStatusIdle": {
     "message": "Nhấp vào «Kiểm tra micro» và nói để kiểm tra tín hiệu âm thanh.",
     "description": "Trạng thái nghỉ kiểm tra micro"
+  },
+  "micStatusListening": {
+    "message": "Hãy nói vào micrô: các vạch sóng sẽ phản hồi!",
+    "description": "Trạng thái nghe thử micrô"
+  },
+  "micStatusLowDesc": {
+    "message": "Kiểm tra xem micrô có đang bị tắt tiếng không.",
+    "description": "Mô tả cảnh báo âm lượng thấp"
+  },
+  "micStatusLowTitle": {
+    "message": "Phát hiện mức âm thanh thấp.",
+    "description": "Tiêu đề cảnh báo âm lượng thấp"
+  },
+  "micStatusOkDesc": {
+    "message": "Đã thu tín hiệu âm thanh thành công trong Firefox!",
+    "description": "Mô tả kiểm tra micrô thành công"
+  },
+  "micStatusOkTitle": {
+    "message": "Micrô hoạt động hoàn hảo",
+    "description": "Tiêu đề kiểm tra micrô thành công"
+  },
+  "micStatusRequesting": {
+    "message": "Đang yêu cầu quyền micrô trong Firefox…",
+    "description": "Trạng thái xin quyền micrô"
   },
   "mistralModelMini": {
     "message": "Voxtral Mini Transcribe 3 — Siêu nhanh & độ trễ thấp",
@@ -443,6 +593,34 @@
     "message": "Cài đặt — Magic Voice Scriber",
     "description": "Tiêu đề trang cài đặt"
   },
+  "osDetectedGeneric": {
+    "message": "Đã phát hiện hệ thống",
+    "description": "Hệ điều hành chung"
+  },
+  "osDetectedLinux": {
+    "message": "Đã phát hiện hệ thống Linux",
+    "description": "Tên hệ điều hành Linux"
+  },
+  "osDetectedLinuxDetail": {
+    "message": "Ubuntu, Debian hoặc bản phân phối Linux",
+    "description": "Chi tiết Linux"
+  },
+  "osDetectedMac": {
+    "message": "Đã phát hiện hệ thống macOS",
+    "description": "Tên hệ điều hành macOS"
+  },
+  "osDetectedMacDetail": {
+    "message": "Apple Silicon hoặc Intel",
+    "description": "Chi tiết macOS"
+  },
+  "osDetectedWin": {
+    "message": "Đã phát hiện hệ thống Windows",
+    "description": "Tên hệ điều hành Windows"
+  },
+  "osDetectedWinDetail": {
+    "message": "Microsoft Windows 10/11",
+    "description": "Chi tiết Windows"
+  },
   "osDetecting": {
     "message": "Đang nhận diện hệ điều hành…",
     "description": "Trạng thái nhận diện HĐH"
@@ -451,9 +629,41 @@
     "message": "Cần cấp quyền mạng để kết nối với tên miền này:",
     "description": "Văn bản biểu ngữ quyền"
   },
+  "pillCancel": {
+    "message": "Hủy đọc chính tả (Esc)",
+    "description": "Nhãn trợ năng nút hủy"
+  },
+  "pillErrorTitle": {
+    "message": "Lỗi đọc chính tả",
+    "description": "Tiêu đề ngắn banner lỗi viên nang"
+  },
+  "pillPause": {
+    "message": "Tạm dừng nghe (Space)",
+    "description": "Nhãn trợ năng nút tạm dừng"
+  },
+  "pillResume": {
+    "message": "Tiếp tục nghe (Space)",
+    "description": "Nhãn trợ năng nút tiếp tục"
+  },
+  "pillRetry": {
+    "message": "Thử lại",
+    "description": "Nút thử lại phiên âm"
+  },
+  "pillRetryAria": {
+    "message": "Thử phiên âm lại bản ghi cuối cùng",
+    "description": "Nhãn trợ năng nút thử lại"
+  },
+  "pillStopAndInsert": {
+    "message": "Dừng và chèn văn bản (Enter)",
+    "description": "Nhãn trợ năng nút dừng"
+  },
   "placeholderGeminiApiKey": {
     "message": "AIzaSy...",
     "description": "Gợi ý khóa Gemini"
+  },
+  "placeholderGeminiCustomVocab": {
+    "message": "Mỗi thuật ngữ một dòng hoặc cách nhau bằng dấu phẩy (vd: Kubernetes, BigQuery, Acme Corp)",
+    "description": "Văn bản gợi ý cho từ vựng tùy chỉnh của Gemini"
   },
   "placeholderLocalApiKey": {
     "message": "Để trống nếu không yêu cầu khóa",
@@ -659,9 +869,23 @@
     "message": "(hoặc nhấp vào Giọt Giọng nói màu cam dưới con trỏ)",
     "description": "Mô tả Giọt Giọng nói"
   },
+  "shortcutDescMacAlt": {
+    "message": "(hoặc $ALT$ / trên macOS: ⌃⇧S hoặc ⌃⇧D)",
+    "description": "Mô tả phím tắt phụ",
+    "placeholders": {
+      "alt": {
+        "content": "$1",
+        "example": "Alt + Shift + D"
+      }
+    }
+  },
   "shortcutDescWeb": {
-    "message": "(hoặc Alt + Shift + D / ⌃ ⇧ S trên macOS)",
+    "message": "(hoặc Alt + Shift + D / Mac: ⌃⇧S hoặc ⌃⇧D)",
     "description": "Description raccourci web dans wizard"
+  },
+  "shortcutGroupAria": {
+    "message": "Chọn phím tắt",
+    "description": "Nhãn trợ năng nhóm phím tắt"
   },
   "shortcutLabel": {
     "message": "Phím tắt đọc chính tả nhanh:",
@@ -703,6 +927,10 @@
     "message": "Đã đạt dung lượng tối ưu (5 phút) — Đang hoàn tất…",
     "description": "Trạng thái đạt giới hạn 5 phút"
   },
+  "statusNoSpeech": {
+    "message": "Không phát hiện giọng nói. Vui lòng thử lại.",
+    "description": "Thông báo không chặn khi im lặng HTTP 200"
+  },
   "statusPaused": {
     "message": "Đã tạm dừng — Nhấn Phím cách để tiếp tục",
     "description": "Trạng thái tạm dừng"
@@ -738,6 +966,10 @@
   "statusThinking": {
     "message": "Đang làm sạch và định dạng văn bản…",
     "description": "Trạng thái xử lý AI"
+  },
+  "statusTranscribing": {
+    "message": "Đang chuyển giọng nói thành văn bản…",
+    "description": "Trạng thái khi đang phiên âm"
   },
   "step1Desc": {
     "message": "Kiểm tra xem Firefox đã được cấp quyền truy cập micro trước khi bắt đầu.",
@@ -798,5 +1030,17 @@
   "step5Title": {
     "message": "5. Tất cả đã sẵn sàng! 🎉",
     "description": "Tiêu đề bước 5"
+  },
+  "stepperAriaLabel": {
+    "message": "Tiến trình cấu hình",
+    "description": "Nhãn trợ năng thanh bước"
+  },
+  "statusEditingSelection": {
+    "message": "Đang chỉnh sửa vùng chọn…",
+    "description": "Trạng thái ngắn hiển thị trong viên thuốc khi chỉnh sửa bằng giọng nói văn bản đã chọn với Google Gemini."
+  },
+  "errorSelectionTooLong": {
+    "message": "Vùng chọn quá dài để chỉnh sửa bằng giọng nói.",
+    "description": "Lỗi hiển thị khi văn bản đã chọn vượt quá giới hạn UTF-8 của sourceText trong Gemini."
   }
 }

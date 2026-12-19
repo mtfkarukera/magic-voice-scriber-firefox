@@ -7,12 +7,12 @@
  * Responsabilités :
  *   1. Router les messages entre les pages de contenu, le mini-popup et les pages d'options/setup
  *   2. Gérer le raccourci clavier global (commands) et l'injection dynamique du widget web universel
- *   3. Capturer le microphone en contexte d'extension (moz-extension://), réveiller l'AudioContext
- *      et calculer en temps réel l'amplitude des 5 barres d'ondes vocales (RMS + FFT)
- *   4. Piloter le streaming WebSocket temps réel (gemini-3.5-transcribe-live v1beta) avec affichage
- *      des mots au fil de la voix, ainsi que les appels REST (Gemini, OpenAI/Mistral/Groq, Local)
- *   5. Conserver en mémoire le dernier enregistrement pour réessai sans reparler en cas d'erreur
- *   6. Sécuriser les appels de test de connexion (anti-SSRF) et isoler les clés d'API
+ *   3. Arbitrer le verrou logique de session audio multi-onglets (la capture physique du microphone
+ *      et l'animation d'ondes s'exécutent in-situ dans content-injected.js pour l'invite native Gecko)
+ *   4. Exécuter les appels API REST vers les fournisseurs IA (Gemini, Mistral Voxtral 3, OpenAI, Local)
+ *   5. Conserver temporairement le dernier audio en RAM (lié à son tabId) uniquement en cas d'erreur
+ *      pour permettre « Réessayer », puis le purger dès succès, annulation ou fermeture d'onglet
+ *   6. Cloisonner strictement l'IPC interne, valider les domaines/URLs (anti-SSRF) et isoler les clés d'API
  *
  * Auteur : MTF Karukera
  */
@@ -32,18 +32,19 @@ const CONFIG_DEFAUT = {
 
   // 1. Paramètres Google Gemini (Par défaut & Recommandé)
   geminiApiKey: "",
-  geminiModel: "gemini-3.5-transcribe",
+  geminiModel: "gemini-transcribe-1",
+  geminiCustomVocabulary: [],
 
   // 2. Paramètres Mistral AI (Voxtral 3 — Haute fidélité)
   mistralApiKey: "",
-  mistralModel: "voxtral-small-transcribe-latest",
+  mistralModel: "voxtral-small-transcribe-3-0",
 
-  // 3. Paramètres Modèle 100 % Local (Whisper local sur :8000)
+  // 3. Paramètres Modèle 100 % Local (Whisper local sur :8000 en 1 passe ; LLM optionnel)
   localSttUrl: "http://localhost:8000",
   localSttModel: "whisper-1",
   localApiKey: "",
   localLlmPreset: "ollama",
-  localLlmUrl: "http://localhost:11434",
+  localLlmUrl: "",
   localLlmModel: "llama3.2",
 
   // 4. Préférences du Sélecteur de Mode de Voix (pour OpenAI/Tiers et Local)
@@ -72,7 +73,9 @@ const CODES_ERREURS_CONNUS = new Set([
   "SERVICE_UNAVAILABLE",
   "INVALID_PAYLOAD",
   "PERMISSION_REQUIRED",
-  "BUSY"
+  "INSERT_FAILED",
+  "BUSY",
+  "SELECTION_TOO_LONG"
 ]);
 
 /**
@@ -153,9 +156,83 @@ if (api && api.commands && api.commands.onCommand) {
   });
 }
 
+/**
+ * Détecte si l'environnement d'exécution est macOS (pour préserver MacCtrl+Shift+*).
+ * @returns {boolean}
+ */
+function estPlateformeMac() {
+  return (
+    typeof navigator !== "undefined" &&
+    ((typeof navigator.platform === "string" && navigator.platform.toUpperCase().includes("MAC")) ||
+      (typeof navigator.userAgent === "string" && navigator.userAgent.includes("Mac")))
+  );
+}
+
+/**
+ * Vérifie strictement que l'expéditeur est une page interne de l'extension
+ * (popup.html, options.html, setup.html — ces deux dernières possèdent un expediteur.tab).
+ * @param {Object} expediteur
+ * @returns {boolean}
+ */
+function estPageInterne(expediteur) {
+  if (!api || !api.runtime || !api.runtime.id) return false;
+  if (!expediteur || expediteur.id !== api.runtime.id) return false;
+  if (typeof expediteur.url !== "string" || typeof api.runtime.getURL !== "function") return false;
+  const baseExtension = api.runtime.getURL("");
+  return Boolean(baseExtension) && expediteur.url.startsWith(baseExtension);
+}
+
+/**
+ * Valide et normalise un nom de domaine destiné à sitesExclus.
+ * Rejette schémas, ports (:port), identifiants (user:pass@), chemins, espaces et doubles points (a..b).
+ * @param {unknown} valeur
+ * @returns {string} Domaine normalisé en minuscules, ou "" si invalide
+ */
+function normaliserDomaineValide(valeur) {
+  if (typeof valeur !== "string") return "";
+  const brut = valeur.trim().toLowerCase();
+  if (!brut || brut.length > 253) return "";
+  if (/[:/@\\?#\s]/.test(brut) || brut.includes("..")) return "";
+  if (brut.startsWith(".") || brut.endsWith(".")) return "";
+  if (brut === "localhost") return "localhost";
+  const labels = brut.split(".");
+  if (labels.length < 2) return "";
+  const regexLabel = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+  for (const label of labels) {
+    if (!regexLabel.test(label)) return "";
+  }
+  return brut;
+}
+
+/**
+ * Vérifie si toutes les permissions d'origines requises sont accordées (fail-closed en cas d'erreur).
+ * @param {string[]} origins
+ * @returns {Promise<boolean>}
+ */
+async function verifierPermissionsOrigines(origins) {
+  if (!Array.isArray(origins) || origins.length === 0) return false;
+  if (!api || !api.permissions || typeof api.permissions.contains !== "function") {
+    return false;
+  }
+  try {
+    return Boolean(await api.permissions.contains({ origins }));
+  } catch {
+    return false;
+  }
+}
+
 // ── Menu contextuel clic-droit sur l'icône de l'extension ───────────────────
-if (api && api.menus) {
-  api.menus.remove("open-options-action").catch(() => {});
+async function initialiserMenuContextuel() {
+  if (!api || !api.menus) return;
+  try {
+    if (typeof api.menus.removeAll === "function") {
+      await api.menus.removeAll();
+    } else if (typeof api.menus.remove === "function") {
+      await api.menus.remove("open-options-action").catch(() => {});
+    }
+  } catch {
+    /* Ignorer si aucun menu existant */
+  }
 
   let titreMenu = "Magic Voice Scriber — Options";
   try {
@@ -166,12 +243,19 @@ if (api && api.menus) {
     /* Ignorer */
   }
 
-  api.menus.create({
-    id: "open-options-action",
-    title: titreMenu,
-    contexts: ["action"]
-  });
+  try {
+    await api.menus.create({
+      id: "open-options-action",
+      title: titreMenu,
+      contexts: ["action"]
+    });
+  } catch (err) {
+    if (DEBUG) console.warn("[MagicVoiceScriber] Note menus.create :", err);
+  }
+}
 
+if (api && api.menus) {
+  initialiserMenuContextuel();
   api.menus.onClicked.addListener((info) => {
     if (info.menuItemId === "open-options-action") {
       api.runtime.openOptionsPage().catch(() => {});
@@ -179,13 +263,14 @@ if (api && api.menus) {
   });
 }
 
-// ── Libération de la session si l'onglet actif est fermé ────────────────────
+// ── Libération de la session et purge audio si l'onglet actif est fermé ─────
 if (api && api.tabs && api.tabs.onRemoved) {
   api.tabs.onRemoved.addListener((tabId) => {
     if (sessionAudio.active && sessionAudio.tabId === tabId) {
-      if (DEBUG) console.log("[MagicVoiceScriber] Onglet fermé, libération de la session :", tabId);
-      libererSessionAudio();
+      if (DEBUG) console.log("[MagicVoiceScriber] Onglet fermé, libération du verrou :", tabId);
+      libererSessionAudio(tabId);
     }
+    purgerSauvegardeAudio(tabId);
   });
 }
 
@@ -204,313 +289,89 @@ if (api && api.runtime && api.runtime.onInstalled) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// 3. MOTEUR DE CAPTURE AUDIO, ONDES VOCALES & STREAMING GEMINI LIVE
+// 3. VERROU LOGIQUE DE SESSION MULTI-ONGLETS & SAUVEGARDE TEMPORAIRE ERREUR
 // ═══════════════════════════════════════════════════════════════════════════
 
 let demarrageSessionEnCours = false;
+let compteurSessionId = 0;
 
+// Audio conservé en RAM uniquement après échec pour permettre « Réessayer » sur le même onglet
 let sessionSauvegardeAudio = {
-  dernierBlob: null,
+  tabId: null,
+  audioBase64: null,
   dernierMimeType: "audio/webm",
-  dernierVoiceMode: "natural"
+  dernierVoiceMode: "natural",
+  sourceText: ""
 };
 
+// Verrou logique léger (la capture physique micro vit dans content-injected.js)
 let sessionAudio = {
   active: false,
-  etat: "IDLE", // "IDLE" | "RECORDING" | "PAUSED" | "STOPPING"
+  etat: "IDLE", // "IDLE" | "RECORDING" | "THINKING"
   tabId: null,
-  fluxMedia: null,
-  mediaRecorder: null,
-  tranchesAudio: [],
-  mimeType: "audio/webm",
-  contexteAudio: null,
-  noeudSource: null,
-  analyseur: null,
-  donneesFreq: null,
-  donneesTemps: null,
-  intervalleOndes: null,
-  socketLive: null,
-  wsPret: false,
-  processeurPcm: null,
-  gainMuet: null,
-  texteValideLive: "",
-  texteInterimLive: "",
-  dernierTexteInterimValide: "",
-  resolveurFinLive: null,
-  activiteDemarree: false,
-  tamponPcmAvantPret: []
+  sessionId: 0,
+  demarrageAt: 0
 };
 
 /**
- * Sélectionne le meilleur format audio supporté par MediaRecorder dans Gecko.
- * @returns {string}
+ * Purge l'audio sauvegardé en RAM (pour tous les onglets ou uniquement pour tabIdOptionnel).
+ * @param {number|null} [tabIdOptionnel=null]
  */
-function choisirMimeTypeSupporte() {
-  const candidats = [
-    "audio/webm;codecs=opus",
-    "audio/webm",
-    "audio/ogg;codecs=opus",
-    "audio/mp4"
-  ];
-  if (typeof MediaRecorder !== "undefined" && typeof MediaRecorder.isTypeSupported === "function") {
-    for (const type of candidats) {
-      if (MediaRecorder.isTypeSupported(type)) return type;
-    }
+function purgerSauvegardeAudio(tabIdOptionnel = null) {
+  if (tabIdOptionnel !== null && sessionSauvegardeAudio.tabId !== tabIdOptionnel) {
+    return;
   }
-  return "";
+  sessionSauvegardeAudio.tabId = null;
+  sessionSauvegardeAudio.audioBase64 = null;
+  sessionSauvegardeAudio.dernierMimeType = "audio/webm";
+  sessionSauvegardeAudio.dernierVoiceMode = "natural";
+  sessionSauvegardeAudio.sourceText = "";
 }
 
 /**
- * Convertit un tampon Float32Array en PCM 16-bit Little-Endian Base64 à 16 kHz pour Gemini Live.
- * @param {Float32Array} echantillons
- * @param {number} tauxSource
- * @returns {string}
+ * Libère le verrou logique de session audio (restreint au propriétaire si tabIdOptionnel est fourni).
+ * @param {number|null} [tabIdOptionnel=null]
  */
-function encoderPcm16kBase64(echantillons, tauxSource) {
-  const tauxCible = 16000;
-  const ratio = tauxSource / tauxCible;
-  const longueurSortie = Math.max(1, Math.floor(echantillons.length / ratio));
-  const bufferPcm = new ArrayBuffer(longueurSortie * 2);
-  const vue = new DataView(bufferPcm);
-
-  for (let i = 0; i < longueurSortie; i++) {
-    const idxSource = Math.min(echantillons.length - 1, Math.floor(i * ratio));
-    const s = Math.max(-1, Math.min(1, echantillons[idxSource]));
-    const int16 = s < 0 ? s * 0x8000 : s * 0x7fff;
-    vue.setInt16(i * 2, int16, true);
+function libererSessionAudio(tabIdOptionnel = null) {
+  if (tabIdOptionnel !== null && sessionAudio.tabId !== tabIdOptionnel) {
+    return;
   }
-
-  const octets = new Uint8Array(bufferPcm);
-  let binaire = "";
-  for (let i = 0; i < octets.length; i++) {
-    binaire += String.fromCharCode(octets[i]);
-  }
-  return btoa(binaire);
-}
-
-/**
- * Convertit un Blob audio en chaîne Base64 pure.
- * @param {Blob} blob
- * @returns {Promise<string>}
- */
-function blobVersBase64(blob) {
-  return new Promise((resolve, reject) => {
-    const lecteur = new FileReader();
-    lecteur.onloadend = () => {
-      if (typeof lecteur.result === "string") {
-        const base64 = lecteur.result.includes(",")
-          ? lecteur.result.split(",")[1]
-          : lecteur.result;
-        resolve(base64);
-      } else {
-        reject(new Error("NO_AUDIO"));
-      }
-    };
-    lecteur.onerror = () => reject(new Error("NO_AUDIO"));
-    lecteur.readAsDataURL(blob);
-  });
-}
-
-/**
- * Calcule les hauteurs normalisées (0.18 à 1.0) des 5 barres verticales blanches du bouton rouge
- * en combinant l'énergie vocale temporelle (RMS) et la répartition fréquentielle (FFT).
- * @returns {number[]} Tableau de 5 valeurs entre 0.18 et 1.0
- */
-function calculerCinqBarresVocales() {
-  if (!sessionAudio.analyseur || !sessionAudio.donneesFreq || sessionAudio.etat !== "RECORDING") {
-    return [0.22, 0.35, 0.5, 0.35, 0.22];
-  }
-
-  // Réveil proactif de l'AudioContext s'il était suspendu en arrière-plan
-  if (sessionAudio.contexteAudio && sessionAudio.contexteAudio.state === "suspended") {
-    sessionAudio.contexteAudio.resume().catch(() => {});
-  }
-
-  sessionAudio.analyseur.getByteFrequencyData(sessionAudio.donneesFreq);
-  const donnees = sessionAudio.donneesFreq;
-
-  // 1. Calcul RMS temporel (garantit une réaction vive même à voix douce)
-  let energieRms = 0;
-  if (sessionAudio.donneesTemps) {
-    sessionAudio.analyseur.getByteTimeDomainData(sessionAudio.donneesTemps);
-    const temps = sessionAudio.donneesTemps;
-    let sommeCarres = 0;
-    for (let i = 0; i < temps.length; i++) {
-      const ecart = (temps[i] - 128) / 128;
-      sommeCarres += ecart * ecart;
-    }
-    const rms = Math.sqrt(sommeCarres / temps.length);
-    energieRms = Math.min(1, rms * 6.8);
-  }
-
-  // 2. Découpage du spectre vocal en 5 bandes expressives
-  const plages = [
-    [1, 4],
-    [4, 9],
-    [9, 18],
-    [18, 32],
-    [32, 52]
-  ];
-
-  // Profil symétrique naturel (les barres centrales sont plus élancées)
-  const profilSymetrique = [0.65, 0.9, 1.15, 0.9, 0.65];
-  const coefficientsFreq = [2.2, 3.0, 3.6, 3.0, 2.2];
-
-  return plages.map(([debut, fin], idx) => {
-    let somme = 0;
-    const limite = Math.min(fin, donnees.length);
-    const nb = Math.max(1, limite - debut);
-    for (let i = debut; i < limite; i++) {
-      somme += donnees[i];
-    }
-    const moyenneFreq = somme / (nb * 255);
-    const composanteFreq = moyenneFreq * coefficientsFreq[idx];
-    const composanteRms = energieRms * profilSymetrique[idx];
-    const valeur = 0.18 + Math.max(composanteFreq, composanteRms);
-    return Number(Math.min(1, Math.max(0.18, valeur)).toFixed(2));
-  });
-}
-
-/**
- * Concatène proprement deux segments de transcription avec gestion de l'espace séparatrice.
- * @param {string} base
- * @param {string} ajout
- * @returns {string}
- */
-function assemblerSegmentsLive(base, ajout) {
-  const b = (base || "").trim();
-  const a = (ajout || "").trim();
-  if (!b) return a;
-  if (!a) return b;
-  if (/^[,.;:!?]/.test(a)) {
-    return `${b}${a}`;
-  }
-  return `${b} ${a}`;
-}
-
-/**
- * Diffuse en temps réel la transcription en cours vers le widget web actif.
- */
-function diffuserTexteLiveVersEditeur() {
-  if (!sessionAudio.tabId) return;
-  const texteComplet = assemblerSegmentsLive(
-    sessionAudio.texteValideLive,
-    sessionAudio.texteInterimLive
-  );
-  api.tabs
-    .sendMessage(sessionAudio.tabId, {
-      action: "updateLiveTranscript",
-      committedText: sessionAudio.texteValideLive,
-      interimText: sessionAudio.texteInterimLive,
-      fullLiveText: texteComplet
-    })
-    .catch(() => {});
-}
-
-/**
- * Libère immédiatement le microphone, l'AudioContext, le timer d'ondes et le WebSocket.
- */
-function libererSessionAudio() {
-  if (sessionAudio.intervalleOndes) {
-    clearInterval(sessionAudio.intervalleOndes);
-    sessionAudio.intervalleOndes = null;
-  }
-
-  if (sessionAudio.processeurPcm) {
-    try {
-      sessionAudio.processeurPcm.onaudioprocess = null;
-      sessionAudio.processeurPcm.disconnect();
-    } catch {
-      /* Ignorer */
-    }
-    sessionAudio.processeurPcm = null;
-  }
-
-  if (sessionAudio.gainMuet) {
-    try {
-      sessionAudio.gainMuet.disconnect();
-    } catch {
-      /* Ignorer */
-    }
-    sessionAudio.gainMuet = null;
-  }
-
-  if (sessionAudio.noeudSource) {
-    try {
-      sessionAudio.noeudSource.disconnect();
-    } catch {
-      /* Ignorer */
-    }
-    sessionAudio.noeudSource = null;
-  }
-
-  if (sessionAudio.socketLive) {
-    try {
-      sessionAudio.socketLive.close();
-    } catch {
-      /* Ignorer */
-    }
-    sessionAudio.socketLive = null;
-  }
-  sessionAudio.wsPret = false;
-  sessionAudio.activiteDemarree = false;
-  sessionAudio.tamponPcmAvantPret = [];
-
-  if (typeof sessionAudio.resolveurFinLive === "function") {
-    try {
-      sessionAudio.resolveurFinLive(true);
-    } catch {
-      /* Ignorer */
-    }
-    sessionAudio.resolveurFinLive = null;
-  }
-
-  if (sessionAudio.fluxMedia) {
-    sessionAudio.fluxMedia.getTracks().forEach((piste) => {
-      try {
-        piste.stop();
-      } catch {
-        /* Ignorer */
-      }
-    });
-    sessionAudio.fluxMedia = null;
-  }
-
-  if (sessionAudio.mediaRecorder) {
-    try {
-      if (sessionAudio.mediaRecorder.state !== "inactive") {
-        sessionAudio.mediaRecorder.stop();
-      }
-    } catch {
-      /* Ignorer */
-    }
-    sessionAudio.mediaRecorder = null;
-  }
-
-  if (sessionAudio.contexteAudio && sessionAudio.contexteAudio.state !== "closed") {
-    sessionAudio.contexteAudio.close().catch(() => {});
-    sessionAudio.contexteAudio = null;
-  }
-
-  // Purge intégrale de la mémoire vive audio et des textes
-  sessionAudio.tranchesAudio = [];
-  sessionAudio.texteValideLive = "";
-  sessionAudio.texteInterimLive = "";
-  sessionAudio.dernierTexteInterimValide = "";
   sessionAudio.tabId = null;
-  sessionAudio.analyseur = null;
-  sessionAudio.donneesFreq = null;
-  sessionAudio.donneesTemps = null;
   sessionAudio.active = false;
   sessionAudio.etat = "IDLE";
+  sessionAudio.sessionId = 0;
+  sessionAudio.demarrageAt = 0;
 }
 
 /**
- * Démarre ou valide une nouvelle session de dictée pour l'onglet web actif.
- * Note : La capture physique du microphone et l'animation des ondes sont désormais gérées
- * in-situ dans le content script (content-injected.js) pour garantir l'affichage de l'invite
- * native de permission de Firefox et éliminer les erreurs NotAllowedError (MIC_DENIED).
- * @param {number} tabId
+ * Vérifie si un verrou actif appartient à un onglet encore existant, et le libère sinon.
+ * @param {number|null} tabIdDemande
+ * @returns {Promise<boolean>} true si un autre onglet valide détient encore le verrou
+ */
+async function verrouDetenuParAutreOngletValide(tabIdDemande) {
+  if (!sessionAudio.active || sessionAudio.tabId === null) {
+    return false;
+  }
+  if (tabIdDemande !== null && sessionAudio.tabId === tabIdDemande) {
+    return false;
+  }
+  try {
+    if (api && api.tabs && typeof api.tabs.get === "function") {
+      await api.tabs.get(sessionAudio.tabId);
+      return true;
+    }
+  } catch {
+    // Onglet propriétaire disparu sans onRemoved : libérer le verrou orphelin
+    libererSessionAudio();
+    purgerSauvegardeAudio();
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Acquiert le verrou logique de dictée pour l'onglet web actif avant l'appel getUserMedia in-situ.
+ * @param {number|null} tabId
  * @returns {Promise<Object>}
  */
 async function demarrerSessionAudio(tabId) {
@@ -520,7 +381,9 @@ async function demarrerSessionAudio(tabId) {
   demarrageSessionEnCours = true;
 
   try {
-    libererSessionAudio();
+    if (await verrouDetenuParAutreOngletValide(tabId)) {
+      return { success: false, error: "BUSY" };
+    }
 
     const config = await chargerConfiguration();
     if (!globalThis.MVSProviders.estConfigure(config)) {
@@ -531,383 +394,32 @@ async function demarrerSessionAudio(tabId) {
       };
     }
 
+    const originesRequises = globalThis.MVSProviders.obtenirPatternsOrigines(config.provider, config);
+    const permissionOk = await verifierPermissionsOrigines(originesRequises);
+    if (!permissionOk) {
+      return {
+        success: false,
+        error: "PERMISSION_REQUIRED",
+        provider: config.provider
+      };
+    }
+
+    compteurSessionId += 1;
     sessionAudio.tabId = tabId;
     sessionAudio.active = true;
     sessionAudio.etat = "RECORDING";
+    sessionAudio.sessionId = compteurSessionId;
+    sessionAudio.demarrageAt = Date.now();
 
     return {
       success: true,
       state: "RECORDING",
+      sessionId: sessionAudio.sessionId,
       provider: config.provider,
-      geminiModel: config.geminiModel,
-      mistralMode: config.mistralMode || "realtime"
+      geminiModel: globalThis.MVSProviders.normaliserModeleGemini(config.geminiModel, "gemini-transcribe-1")
     };
   } finally {
     demarrageSessionEnCours = false;
-  }
-}
-
-
-/**
- * Initialise la session WebSocket temps réel Gemini 3.5 Transcribe Live (v1beta).
- * @param {typeof CONFIG_DEFAUT} config
- * @param {MediaStreamAudioSourceNode} sourceNode
- */
-function initialiserWebSocketLive(config, sourceNode) {
-  try {
-    const wsUrl = globalThis.MVSProviders.obtenirUrlWebSocketGeminiLive(config.geminiApiKey);
-    const setupMsg = globalThis.MVSProviders.construireSetupGeminiLive();
-
-    const ws = new WebSocket(wsUrl);
-    sessionAudio.socketLive = ws;
-
-    ws.addEventListener("open", () => {
-      if (ws.readyState === WebSocket.OPEN) {
-        ws.send(JSON.stringify(setupMsg));
-      }
-    });
-
-    ws.addEventListener("error", (errEvent) => {
-      if (DEBUG) console.warn("[MagicVoiceScriber] Erreur WebSocket Live :", errEvent);
-      sessionAudio.wsPret = false;
-    });
-
-    ws.addEventListener("close", (closeEvent) => {
-      if (DEBUG) {
-        console.info(
-          `[MagicVoiceScriber] Fermeture WebSocket Live (code: ${closeEvent.code}, raison: ${closeEvent.reason})`
-        );
-      }
-      sessionAudio.wsPret = false;
-    });
-
-    ws.addEventListener("message", async (event) => {
-      try {
-        const brut = event.data instanceof Blob ? await event.data.text() : String(event.data);
-        const msg = JSON.parse(brut);
-        if (!msg) return;
-
-        if (msg.setupComplete !== undefined) {
-          sessionAudio.wsPret = true;
-          // Dès confirmation du setup par Gemini Live, émettre activityStart (Manual VAD)
-          // puis flusher les trames audio PCM accumulées pendant le handshake
-          if (
-            sessionAudio.socketLive &&
-            sessionAudio.socketLive.readyState === WebSocket.OPEN &&
-            !sessionAudio.activiteDemarree
-          ) {
-            sessionAudio.socketLive.send(
-              JSON.stringify({
-                realtimeInput: {
-                  activityStart: {}
-                }
-              })
-            );
-            sessionAudio.activiteDemarree = true;
-          }
-          if (
-            Array.isArray(sessionAudio.tamponPcmAvantPret) &&
-            sessionAudio.tamponPcmAvantPret.length > 0
-          ) {
-            for (const payloadPcm of sessionAudio.tamponPcmAvantPret) {
-              if (
-                sessionAudio.socketLive &&
-                sessionAudio.socketLive.readyState === WebSocket.OPEN
-              ) {
-                sessionAudio.socketLive.send(payloadPcm);
-              }
-            }
-            sessionAudio.tamponPcmAvantPret = [];
-          }
-        }
-
-        if (msg.serverContent) {
-          const sc = msg.serverContent;
-          let modifie = false;
-          let aRecuSegmentValide = false;
-
-          // 1. Mots provisoires en temps réel pendant que l'utilisateur parle
-          if (
-            sc.interimInputTranscription &&
-            typeof sc.interimInputTranscription.text === "string"
-          ) {
-            const rawInterim = sc.interimInputTranscription.text;
-            sessionAudio.texteInterimLive = rawInterim;
-            if (rawInterim && rawInterim.trim()) {
-              sessionAudio.dernierTexteInterimValide = rawInterim.trim();
-            }
-            modifie = true;
-          }
-
-          // 2. Segment validé et nettoyé par le mode SMART de Gemini 3.5 Transcribe Live
-          if (sc.inputTranscription && typeof sc.inputTranscription.text === "string") {
-            const segmentPropre = sc.inputTranscription.text.trim();
-            if (segmentPropre) {
-              const fusionner =
-                globalThis.MVSProviders?.fusionnerSegmentFinal || assemblerSegmentsLive;
-              sessionAudio.texteValideLive = fusionner(
-                sessionAudio.texteValideLive,
-                segmentPropre
-              );
-              sessionAudio.texteInterimLive = "";
-              modifie = true;
-              aRecuSegmentValide = true;
-            }
-          } else if (
-            sc.modelTurn &&
-            Array.isArray(sc.modelTurn.parts) &&
-            sc.modelTurn.parts[0] &&
-            typeof sc.modelTurn.parts[0].text === "string"
-          ) {
-            const texteTour = sc.modelTurn.parts[0].text.trim();
-            if (texteTour) {
-              sessionAudio.texteValideLive = assemblerSegmentsLive(
-                sessionAudio.texteValideLive,
-                texteTour
-              );
-              sessionAudio.texteInterimLive = "";
-              modifie = true;
-              aRecuSegmentValide = true;
-            }
-          }
-
-          if (modifie) {
-            diffuserTexteLiveVersEditeur();
-          }
-
-          // Déblocage réactif immédiat si on attendait la finalisation du tour
-          if (
-            sc.generationComplete === true ||
-            sc.turnComplete === true ||
-            aRecuSegmentValide
-          ) {
-            if (typeof sessionAudio.resolveurFinLive === "function") {
-              const res = sessionAudio.resolveurFinLive;
-              sessionAudio.resolveurFinLive = null;
-              res();
-            }
-          }
-        }
-      } catch {
-        /* Ignorer les trames non JSON */
-      }
-    });
-
-    const proc = sessionAudio.contexteAudio.createScriptProcessor(4096, 1, 1);
-    sessionAudio.processeurPcm = proc;
-    sourceNode.connect(proc);
-
-    // Évite tout retour sonore dans les écouteurs/haut-parleurs tout en maintenant onaudioprocess actif sous Gecko
-    const gainMuet = sessionAudio.contexteAudio.createGain();
-    gainMuet.gain.value = 0;
-    sessionAudio.gainMuet = gainMuet;
-    proc.connect(gainMuet);
-    gainMuet.connect(sessionAudio.contexteAudio.destination);
-
-    proc.onaudioprocess = (e) => {
-      if (sessionAudio.etat !== "RECORDING") return;
-      if (!sessionAudio.socketLive || sessionAudio.socketLive.readyState !== WebSocket.OPEN) {
-        return;
-      }
-
-      const entree = e.inputBuffer.getChannelData(0);
-      const base64Pcm = encoderPcm16kBase64(entree, sessionAudio.contexteAudio.sampleRate);
-      const payloadAudio = JSON.stringify({
-        realtimeInput: {
-          audio: {
-            data: base64Pcm,
-            mimeType: "audio/pcm;rate=16000"
-          }
-        }
-      });
-
-      // Si le handshake setup n'est pas encore complété par le serveur Gemini, tamponner
-      if (!sessionAudio.wsPret) {
-        if (!Array.isArray(sessionAudio.tamponPcmAvantPret)) {
-          sessionAudio.tamponPcmAvantPret = [];
-        }
-        // Limiter la taille du tampon à ~5 secondes de dictée
-        if (sessionAudio.tamponPcmAvantPret.length < 150) {
-          sessionAudio.tamponPcmAvantPret.push(payloadAudio);
-        }
-        return;
-      }
-
-      // Mode Manual VAD (Push-to-Talk) : émettre activityStart au tout début de l'élocution
-      if (!sessionAudio.activiteDemarree) {
-        sessionAudio.socketLive.send(
-          JSON.stringify({
-            realtimeInput: {
-              activityStart: {}
-            }
-          })
-        );
-        sessionAudio.activiteDemarree = true;
-      }
-
-      sessionAudio.socketLive.send(payloadAudio);
-    };
-  } catch (err) {
-    if (DEBUG) console.warn("[MagicVoiceScriber] WebSocket Live non initialisé :", err);
-  }
-}
-
-/**
- * Arrête l'enregistrement en cours, libère le micro et exécute/finalise la transcription IA.
- * @param {string} modeVoixDemande
- * @param {string} [texteSecoursClient=""] - Transcription visible déjà présente dans le DOM côté client
- * @returns {Promise<Object>}
- */
-async function arreterEtTranscrireSession(modeVoixDemande, texteSecoursClient = "") {
-  if (!sessionAudio.active || !sessionAudio.mediaRecorder) {
-    libererSessionAudio();
-    return { success: false, error: "SESSION_LOST" };
-  }
-
-  // Si un WebSocket Gemini Live est ouvert, signaler la fin du flux audio et attendre réactivement la finalisation
-  if (sessionAudio.socketLive && sessionAudio.socketLive.readyState === WebSocket.OPEN) {
-    try {
-      await new Promise((resolve) => {
-        let timerSecurite = null;
-        let timerSilence = null;
-
-        const nettoyerEtResoudre = () => {
-          if (timerSecurite) clearTimeout(timerSecurite);
-          if (timerSilence) clearTimeout(timerSilence);
-          sessionAudio.resolveurFinLive = null;
-          resolve();
-        };
-
-        sessionAudio.resolveurFinLive = () => {
-          if (!timerSilence) {
-            timerSilence = setTimeout(nettoyerEtResoudre, 800);
-          }
-        };
-
-        // Délai de sécurité global maximal de 5 secondes
-        timerSecurite = setTimeout(() => {
-          nettoyerEtResoudre();
-        }, 5000);
-
-        try {
-          // Mode Manual VAD (Push-to-Talk) : clôture explicite du tour par activityEnd
-          sessionAudio.socketLive.send(
-            JSON.stringify({
-              realtimeInput: {
-                activityEnd: {}
-              }
-            })
-          );
-        } catch {
-          nettoyerEtResoudre();
-        }
-      });
-    } catch {
-      /* Ignorer */
-    }
-  }
-
-  const recorder = sessionAudio.mediaRecorder;
-  const mime = sessionAudio.mimeType || "audio/webm";
-
-  const blobFinal = await new Promise((resolve) => {
-    if (recorder.state === "inactive") {
-      resolve(new Blob(sessionAudio.tranchesAudio, { type: mime }));
-      return;
-    }
-    recorder.addEventListener(
-      "stop",
-      () => {
-        resolve(new Blob(sessionAudio.tranchesAudio, { type: mime }));
-      },
-      { once: true }
-    );
-    try {
-      // Sous Gecko, forcer le flush du buffer interne vers dataavailable avant le stop
-      if (typeof recorder.requestData === "function" && recorder.state === "recording") {
-        recorder.requestData();
-      }
-      recorder.stop();
-    } catch {
-      resolve(new Blob(sessionAudio.tranchesAudio, { type: mime }));
-    }
-  });
-
-  // Sauvegarde de sécurité du blob audio complet en mémoire en cas d'erreur API
-  sessionSauvegardeAudio.dernierBlob = blobFinal;
-  sessionSauvegardeAudio.dernierMimeType = blobFinal.type || mime;
-  sessionSauvegardeAudio.dernierVoiceMode = modeVoixDemande;
-
-  // Priorité au segment validé et nettoyé par SMART.
-  let texteLiveFinal = (sessionAudio.texteValideLive || "").trim();
-  if (!texteLiveFinal) {
-    const texteInterimSecours =
-      sessionAudio.texteInterimLive || sessionAudio.dernierTexteInterimValide || "";
-    texteLiveFinal = texteInterimSecours.trim();
-  }
-
-  if (!texteLiveFinal && typeof texteSecoursClient === "string" && texteSecoursClient.trim()) {
-    texteLiveFinal = texteSecoursClient.trim();
-  }
-
-  libererSessionAudio();
-
-  const config = await chargerConfiguration();
-  const voiceMode = MODES_VOIX_VALIDES.has(modeVoixDemande)
-    ? modeVoixDemande
-    : determinerModeVoixActif(config);
-
-  // Si Gemini Live a déjà transcrit le texte en direct en mode SMART, retour instantané !
-  if (
-    config.provider === "gemini" &&
-    config.geminiModel === "gemini-3.5-transcribe-live" &&
-    texteLiveFinal
-  ) {
-    return {
-      success: true,
-      text: globalThis.MVSProviders.nettoyerReponseLLM(texteLiveFinal),
-      provider: config.provider,
-      wasLiveStreamed: true
-    };
-  }
-
-  if (!blobFinal || blobFinal.size < 100) {
-    return { success: false, error: "EMPTY_RECORDING" };
-  }
-
-  let audioBase64;
-  try {
-    audioBase64 = await blobVersBase64(blobFinal);
-  } catch {
-    return { success: false, error: "EMPTY_RECORDING" };
-  }
-
-  try {
-    const resultat = await globalThis.MVSProviders.transcrire(
-      config,
-      audioBase64,
-      blobFinal.type || mime,
-      voiceMode
-    );
-    if (!resultat || !resultat.text || !resultat.text.trim()) {
-      return {
-        success: false,
-        error: "NO_AUDIO",
-        provider: config.provider
-      };
-    }
-    return {
-      success: true,
-      text: resultat.text,
-      provider: config.provider,
-      wasLiveStreamed: false
-    };
-  } catch (erreur) {
-    const code = erreur && erreur.message ? erreur.message : "SERVICE_UNAVAILABLE";
-    return {
-      success: false,
-      error: CODES_ERREURS_CONNUS.has(code) ? code : "SERVICE_UNAVAILABLE"
-    };
   }
 }
 
@@ -926,12 +438,13 @@ async function traiterMessage(message, expediteur) {
     return { success: false, error: "INVALID_PAYLOAD" };
   }
 
-  // Validation stricte de l'expéditeur : seuls nos propres scripts internes sont autorisés
-  if (!expediteur || !expediteur.id || (api.runtime && api.runtime.id && expediteur.id !== api.runtime.id)) {
+  // Validation stricte de l'expéditeur : seuls nos propres scripts internes sont autorisés (fail-closed)
+  if (!api || !api.runtime || !api.runtime.id || !expediteur || expediteur.id !== api.runtime.id) {
     return { success: false, error: "UNAUTHORIZED" };
   }
 
-  const tabIdExpediteur = expediteur.tab && expediteur.tab.id ? expediteur.tab.id : null;
+  const tabIdExpediteur = expediteur.tab && typeof expediteur.tab.id === "number" ? expediteur.tab.id : null;
+  const depuisPageInterne = estPageInterne(expediteur);
 
   // Contrôle de session multi-onglets : empêcher une autre page d'interférer avec une dictée en cours
   if (
@@ -941,13 +454,16 @@ async function traiterMessage(message, expediteur) {
     sessionAudio.tabId !== tabIdExpediteur
   ) {
     if (message.action === "startAudioSession") {
-      return { success: false, error: "BUSY" };
+      if (await verrouDetenuParAutreOngletValide(tabIdExpediteur)) {
+        return { success: false, error: "BUSY" };
+      }
     }
     if (
-      message.action === "pauseResumeAudioSession" ||
-      message.action === "stopAndTranscribeSession" ||
       message.action === "cancelAudioSession" ||
-      message.action === "keepAliveAudioSession"
+      message.action === "keepAliveAudioSession" ||
+      message.action === "transcribeAudio" ||
+      message.action === "retryLastTranscription" ||
+      message.action === "clearAudioBackup"
     ) {
       return { success: false, error: "UNAUTHORIZED" };
     }
@@ -958,27 +474,21 @@ async function traiterMessage(message, expediteur) {
     const config = await chargerConfiguration();
     const fournisseur = globalThis.MVSProviders.obtenirFournisseur(config.provider, config);
     const estConfigure = globalThis.MVSProviders.estConfigure(config);
-    const requiredOrigin = globalThis.MVSProviders.obtenirPatternOrigine(config.provider, config);
+    const requiredOrigins = globalThis.MVSProviders.obtenirPatternsOrigines(config.provider, config);
+    const requiredOrigin = requiredOrigins[0] || globalThis.MVSProviders.obtenirPatternOrigine(config.provider, config);
     const activeVoiceMode = determinerModeVoixActif(config);
-
-    let hasPermission = true;
-    try {
-      if (api.permissions && api.permissions.contains) {
-        hasPermission = await api.permissions.contains({ origins: [requiredOrigin] });
-      }
-    } catch {
-      hasPermission = true;
-    }
+    const hasPermission = await verifierPermissionsOrigines(requiredOrigins);
 
     return {
       success: true,
       provider: config.provider,
-      geminiModel: config.geminiModel,
+      geminiModel: globalThis.MVSProviders.normaliserModeleGemini(config.geminiModel, "gemini-transcribe-1"),
       providerLabel: fournisseur.label,
       providerNom: fournisseur.nomComplet,
       isConfigured: estConfigure,
-      hasPermission: Boolean(hasPermission),
+      hasPermission,
       requiredOrigin,
+      requiredOrigins,
       activeVoiceMode,
       voiceModePolicy: config.voiceModePolicy,
       caretGemEnabled: Boolean(config.caretGemEnabled),
@@ -987,8 +497,11 @@ async function traiterMessage(message, expediteur) {
     };
   }
 
-  // ── Action 2 : Sauvegarder le changement de mode de voix ──────────────────
+  // ── Action 2 : Sauvegarder le changement de mode de voix (pages internes uniquement) ──
   if (message.action === "saveVoiceMode") {
+    if (!depuisPageInterne) {
+      return { success: false, error: "UNAUTHORIZED" };
+    }
     const mode = message.voiceMode;
     if (!MODES_VOIX_VALIDES.has(mode)) {
       return { success: false, error: "INVALID_PAYLOAD" };
@@ -1001,48 +514,24 @@ async function traiterMessage(message, expediteur) {
     }
   }
 
-  // ── Action 3 : Démarrer la capture audio en arrière-plan ───────────────────
+  // ── Action 3 : Acquérir le verrou logique avant getUserMedia in-situ ───────
   if (message.action === "startAudioSession") {
     let idCible = tabIdExpediteur;
-    if (!idCible) {
+    if (idCible === null) {
       try {
         const onglets = await api.tabs.query({ active: true, currentWindow: true });
-        if (onglets && onglets[0] && onglets[0].id) {
+        if (onglets && onglets[0] && typeof onglets[0].id === "number") {
           idCible = onglets[0].id;
         }
-      } catch {}
+      } catch {
+        /* Ignorer */
+      }
     }
     return await demarrerSessionAudio(idCible);
   }
 
-  // ── Action 3ter : Obtenir une session éphémère Mistral Voxtral Realtime (rt_*) ──
-  if (message.action === "getMistralRealtimeSession") {
-    const config = await chargerConfiguration();
-    const cle = (config.mistralApiKey || config.apiKey || config.sttApiKey || config.llmApiKey || "").trim();
-    if (!cle) {
-      return { success: false, error: "UNAUTHORIZED" };
-    }
-    try {
-      const token = await globalThis.MVSProviders.FOURNISSEURS.mistral.obtenirSessionRealtime(cle);
-      return {
-        success: true,
-        token,
-        wsUrl: globalThis.MVSProviders.FOURNISSEURS.mistral.obtenirUrlWebSocketRealtime()
-      };
-    } catch (err) {
-      const code = err && err.message ? err.message : "SERVICE_UNAVAILABLE";
-      return {
-        success: false,
-        error: CODES_ERREURS_CONNUS.has(code) ? code : "SERVICE_UNAVAILABLE"
-      };
-    }
-  }
-
   // ── Action 3bis : Maintien de l'Event Page MV3 en vie pendant la dictée ─────
   if (message.action === "keepAliveAudioSession") {
-    if (sessionAudio.contexteAudio && sessionAudio.contexteAudio.state === "suspended") {
-      sessionAudio.contexteAudio.resume().catch(() => {});
-    }
     return {
       success: true,
       active: Boolean(sessionAudio.active),
@@ -1050,64 +539,56 @@ async function traiterMessage(message, expediteur) {
     };
   }
 
-  // ── Action 4 : Mettre en pause / Reprendre la capture audio ────────────────
-  if (message.action === "pauseResumeAudioSession") {
-    if (!sessionAudio.active || !sessionAudio.mediaRecorder) {
-      return { success: false, error: "NO_AUDIO" };
-    }
-    if (sessionAudio.etat === "RECORDING" && sessionAudio.mediaRecorder.state === "recording") {
-      sessionAudio.mediaRecorder.pause();
-      sessionAudio.etat = "PAUSED";
-      return { success: true, state: "PAUSED" };
-    }
-    if (sessionAudio.etat === "PAUSED" && sessionAudio.mediaRecorder.state === "paused") {
-      sessionAudio.mediaRecorder.resume();
-      sessionAudio.etat = "RECORDING";
-      return { success: true, state: "RECORDING" };
-    }
-    return { success: true, state: sessionAudio.etat };
-  }
-
-  // ── Action 5 : Arrêter l'enregistrement et lancer la transcription ─────────
-  if (message.action === "stopAndTranscribeSession") {
-    return await arreterEtTranscrireSession(message.voiceMode, message.lastKnownLiveText);
-  }
-
-  // ── Action 6 : Annuler l'enregistrement sans transcrire ────────────────────
+  // ── Action 4 : Annuler la session logique et purger l'audio temporaire ─────
   if (message.action === "cancelAudioSession") {
-    libererSessionAudio();
+    libererSessionAudio(tabIdExpediteur);
+    purgerSauvegardeAudio(tabIdExpediteur);
     return { success: true };
   }
 
-  // ── Action 6bis : Réessayer la transcription avec le dernier audio sauvegardé ──
+  // ── Action 4bis : Purger explicitement l'audio temporaire sauvegardé en RAM ─
+  if (message.action === "clearAudioBackup") {
+    purgerSauvegardeAudio(tabIdExpediteur);
+    return { success: true };
+  }
+
+  // ── Action 5 : Réessayer la transcription (uniquement depuis le tabId propriétaire) ──
   if (message.action === "retryLastTranscription") {
-    if (!sessionSauvegardeAudio.dernierBlob) {
+    if (
+      !sessionSauvegardeAudio.audioBase64 ||
+      sessionSauvegardeAudio.tabId === null ||
+      sessionSauvegardeAudio.tabId !== tabIdExpediteur
+    ) {
       return { success: false, error: "NO_AUDIO" };
     }
+
     const config = await chargerConfiguration();
+    const originesRequises = globalThis.MVSProviders.obtenirPatternsOrigines(config.provider, config);
+    if (!(await verifierPermissionsOrigines(originesRequises))) {
+      return { success: false, error: "PERMISSION_REQUIRED" };
+    }
+
     const voiceMode = MODES_VOIX_VALIDES.has(message.voiceMode)
       ? message.voiceMode
       : sessionSauvegardeAudio.dernierVoiceMode || determinerModeVoixActif(config);
 
-    let audioBase64;
     try {
-      audioBase64 = await blobVersBase64(sessionSauvegardeAudio.dernierBlob);
-    } catch {
-      return { success: false, error: "EMPTY_RECORDING" };
-    }
-
-    try {
+      const optionsRetry =
+        config.provider === "gemini" && sessionSauvegardeAudio.sourceText
+          ? { sourceText: sessionSauvegardeAudio.sourceText }
+          : {};
       const res = await globalThis.MVSProviders.transcrire(
         config,
-        audioBase64,
+        sessionSauvegardeAudio.audioBase64,
         sessionSauvegardeAudio.dernierMimeType || "audio/webm",
-        voiceMode
+        voiceMode,
+        optionsRetry
       );
+      purgerSauvegardeAudio(tabIdExpediteur);
       return {
         success: true,
-        text: res.text,
-        provider: config.provider,
-        wasLiveStreamed: false
+        text: res && typeof res.text === "string" ? res.text : "",
+        provider: config.provider
       };
     } catch (err) {
       const code = err && err.message ? err.message : "SERVICE_UNAVAILABLE";
@@ -1115,12 +596,15 @@ async function traiterMessage(message, expediteur) {
         success: false,
         error: CODES_ERREURS_CONNUS.has(code) ? code : "SERVICE_UNAVAILABLE"
       };
+    } finally {
+      libererSessionAudio(tabIdExpediteur);
     }
   }
 
-  // ── Action 7 : Transcrire un payload Base64 direct (rétro-compatibilité) ───
+  // ── Action 6 : Transcrire un payload Base64 envoyé par content-injected.js ─
   if (message.action === "transcribeAudio") {
     if (typeof message.audioBase64 !== "string" || !message.audioBase64.trim()) {
+      libererSessionAudio(tabIdExpediteur);
       return { success: false, error: "NO_AUDIO" };
     }
 
@@ -1129,38 +613,66 @@ async function traiterMessage(message, expediteur) {
       ? message.voiceMode
       : determinerModeVoixActif(config);
     const mimeType = typeof message.mimeType === "string" ? message.mimeType : "audio/webm";
+    let sourceTextValide = "";
+    if (config.provider === "gemini" && typeof message.sourceText === "string" && message.sourceText.trim().length > 0) {
+      const normSource = globalThis.MVSProviders.normaliserSourceTextGemini(
+        message.sourceText,
+        globalThis.MVSProviders.MAX_OCTETS_SOURCE_TEXT_REST
+      );
+      if (normSource.tropLong) {
+        libererSessionAudio(tabIdExpediteur);
+        return { success: false, error: "SELECTION_TOO_LONG" };
+      }
+      sourceTextValide = normSource.texte;
+    }
 
     try {
+      const originesRequises = globalThis.MVSProviders.obtenirPatternsOrigines(config.provider, config);
+      if (!(await verifierPermissionsOrigines(originesRequises))) {
+        return { success: false, error: "PERMISSION_REQUIRED" };
+      }
+
+      const optionsTranscrire = sourceTextValide ? { sourceText: sourceTextValide } : {};
       const resultat = await globalThis.MVSProviders.transcrire(
         config,
         message.audioBase64,
         mimeType,
-        voiceMode
+        voiceMode,
+        optionsTranscrire
       );
+      // Succès (y compris silence HTTP 200 avec text === "") : purge immédiate de l'audio en RAM
+      purgerSauvegardeAudio(tabIdExpediteur);
       return {
         success: true,
-        text: resultat.text,
+        text: resultat && typeof resultat.text === "string" ? resultat.text : "",
         provider: config.provider
       };
     } catch (erreur) {
+      // Sauvegarde temporaire en RAM (liée au tabId) uniquement en cas d'échec pour « Réessayer »
+      sessionSauvegardeAudio.tabId = tabIdExpediteur;
+      sessionSauvegardeAudio.audioBase64 = message.audioBase64;
+      sessionSauvegardeAudio.dernierMimeType = mimeType;
+      sessionSauvegardeAudio.dernierVoiceMode = voiceMode;
+      sessionSauvegardeAudio.sourceText = sourceTextValide;
+
       const code = erreur && erreur.message ? erreur.message : "SERVICE_UNAVAILABLE";
       return {
         success: false,
         error: CODES_ERREURS_CONNUS.has(code) ? code : "SERVICE_UNAVAILABLE"
       };
+    } finally {
+      // Toujours libérer le verrou logique pour éviter tout blocage BUSY sur les autres onglets
+      libererSessionAudio(tabIdExpediteur);
     }
   }
 
-  // ── Action 8 : Tester la connexion à un fournisseur depuis options ou wizard ──
+  // ── Action 7 : Tester la connexion à un fournisseur (options/ et setup/ uniquement) ──
   if (message.action === "testProvider") {
-    // Protection anti-SSRF : s'assurer que l'appel provient de nos pages internes de configuration
-    const urlOptions = (api && api.runtime && typeof api.runtime.getURL === "function") ? api.runtime.getURL("options/") : "";
-    const urlSetup = (api && api.runtime && typeof api.runtime.getURL === "function") ? api.runtime.getURL("setup/") : "";
-    const urlPopup = (api && api.runtime && typeof api.runtime.getURL === "function") ? api.runtime.getURL("popup/") : "";
-    const expediteurValide = expediteur && (!api.runtime.id || expediteur.id === api.runtime.id) && expediteur.url &&
+    const urlOptions = (api.runtime && typeof api.runtime.getURL === "function") ? api.runtime.getURL("options/") : "";
+    const urlSetup = (api.runtime && typeof api.runtime.getURL === "function") ? api.runtime.getURL("setup/") : "";
+    const expediteurValide = depuisPageInterne &&
       ((urlOptions && expediteur.url.startsWith(urlOptions)) ||
-       (urlSetup && expediteur.url.startsWith(urlSetup)) ||
-       (urlPopup && expediteur.url.startsWith(urlPopup)));
+       (urlSetup && expediteur.url.startsWith(urlSetup)));
 
     if (!expediteurValide) {
       return { success: false, error: "UNAUTHORIZED", message: "UNAUTHORIZED" };
@@ -1171,8 +683,11 @@ async function traiterMessage(message, expediteur) {
     return await globalThis.MVSProviders.testerConnexion(message.config);
   }
 
-  // ── Action 9 : Basculer l'affichage de la pilule vocale dans l'onglet actif ─
+  // ── Action 8 : Basculer l'affichage de la pilule vocale (pages internes uniquement) ─
   if (message.action === "toggleVoicePill") {
+    if (!depuisPageInterne) {
+      return { success: false, error: "UNAUTHORIZED" };
+    }
     try {
       const onglets = await api.tabs.query({ active: true, currentWindow: true });
       if (onglets && onglets[0] && onglets[0].id) {
@@ -1185,24 +700,41 @@ async function traiterMessage(message, expediteur) {
     }
   }
 
-  // ── Action 10 : Mettre à jour les réglages ergonomiques Web ────────────────
+  // ── Action 9 : Mettre à jour les réglages ergonomiques Web (pages internes uniquement) ─
   if (message.action === "updateWebConfig") {
+    if (!depuisPageInterne) {
+      return { success: false, error: "UNAUTHORIZED" };
+    }
     const modifications = {};
     if (typeof message.caretGemEnabled === "boolean") {
       modifications.caretGemEnabled = message.caretGemEnabled;
     }
     if (Array.isArray(message.sitesExclus)) {
-      modifications.sitesExclus = message.sitesExclus;
+      const sitesValides = new Set();
+      for (const item of message.sitesExclus) {
+        const domaine = normaliserDomaineValide(item);
+        if (!domaine) {
+          return { success: false, error: "INVALID_PAYLOAD" };
+        }
+        sitesValides.add(domaine);
+      }
+      modifications.sitesExclus = Array.from(sitesValides);
     }
     if (message.shortcutKey === "KeyS" || message.shortcutKey === "KeyD") {
       modifications.shortcutKey = message.shortcutKey;
       if (api.commands && typeof api.commands.update === "function") {
-        const nouveauRaccourci = message.shortcutKey === "KeyD" ? "Alt+Shift+D" : "Alt+Shift+S";
+        // Préserver MacCtrl+Shift+* sur macOS
+        const nouveauRaccourci = estPlateformeMac()
+          ? (message.shortcutKey === "KeyD" ? "MacCtrl+Shift+D" : "MacCtrl+Shift+S")
+          : (message.shortcutKey === "KeyD" ? "Alt+Shift+D" : "Alt+Shift+S");
         api.commands.update({
           name: "toggle-voice-dictation",
           shortcut: nouveauRaccourci
         }).catch(() => {});
       }
+    }
+    if (Object.keys(modifications).length === 0) {
+      return { success: false, error: "INVALID_PAYLOAD" };
     }
     try {
       await api.storage.local.set(modifications);
@@ -1212,15 +744,18 @@ async function traiterMessage(message, expediteur) {
     }
   }
 
-  // ── Action 11 : Basculer l'exclusion du domaine actuel ──────────────────────
+  // ── Action 10 : Basculer l'exclusion du domaine actuel (pages internes uniquement) ──
   if (message.action === "toggleDomainExclusion") {
-    const domain = (message.domain || "").trim().toLowerCase();
+    if (!depuisPageInterne) {
+      return { success: false, error: "UNAUTHORIZED" };
+    }
+    const domain = normaliserDomaineValide(message.domain);
     if (!domain) {
       return { success: false, error: "INVALID_PAYLOAD" };
     }
     try {
       const config = await chargerConfiguration();
-      const setExclus = new Set(config.sitesExclus || []);
+      const setExclus = new Set(Array.isArray(config.sitesExclus) ? config.sitesExclus : []);
 
       let doitExclure;
       if (typeof message.enabled === "boolean") {
@@ -1228,22 +763,15 @@ async function traiterMessage(message, expediteur) {
       } else if (typeof message.isExcluded === "boolean") {
         doitExclure = message.isExcluded;
       } else {
-        const estActuellementExclu = Array.from(setExclus).some(
-          (ex) => domain === ex || domain.endsWith("." + ex)
-        );
+        const estActuellementExclu = setExclus.has(domain);
         doitExclure = !estActuellementExclu;
       }
 
       if (doitExclure) {
         setExclus.add(domain);
       } else {
+        // Comparaison exacte uniquement : réactiver a.com ne supprime jamais sub.a.com
         setExclus.delete(domain);
-        // Supprimer aussi tout domaine parent ou sous-domaine correspondant
-        for (const ex of setExclus) {
-          if (domain === ex || domain.endsWith("." + ex) || ex.endsWith("." + domain)) {
-            setExclus.delete(ex);
-          }
-        }
       }
       const nouveauxExclus = Array.from(setExclus);
       await api.storage.local.set({ sitesExclus: nouveauxExclus });
@@ -1253,23 +781,29 @@ async function traiterMessage(message, expediteur) {
     }
   }
 
-  // ── Action 12 : Ouvrir la page des paramètres ──────────────────────────────
+  // ── Action 11 : Ouvrir la page des paramètres (libère uniquement si propriétaire + succès) ──
   if (message.action === "openOptions") {
-    libererSessionAudio();
     try {
       await api.runtime.openOptionsPage();
+      if (sessionAudio.active && sessionAudio.tabId === tabIdExpediteur) {
+        libererSessionAudio(tabIdExpediteur);
+      }
+      purgerSauvegardeAudio(tabIdExpediteur);
       return { success: true };
     } catch {
       return { success: false, error: "SERVICE_UNAVAILABLE" };
     }
   }
 
-  // ── Action 13 : Ouvrir l'assistant de configuration & diagnostic ───────────
+  // ── Action 12 : Ouvrir l'assistant de configuration & diagnostic ───────────
   if (message.action === "openSetup") {
-    libererSessionAudio();
     try {
       const urlSetup = api.runtime.getURL("setup/setup.html");
       await api.tabs.create({ url: urlSetup });
+      if (sessionAudio.active && sessionAudio.tabId === tabIdExpediteur) {
+        libererSessionAudio(tabIdExpediteur);
+      }
+      purgerSauvegardeAudio(tabIdExpediteur);
       return { success: true };
     } catch {
       return { success: false, error: "SERVICE_UNAVAILABLE" };
